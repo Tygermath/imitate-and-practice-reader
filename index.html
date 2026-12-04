@@ -66,8 +66,6 @@ button:focus-visible, textarea:focus-visible, label.drop:focus-within { outline:
 .dock { gap: 12px; }
 .dock .btn { min-width: 0; font-size: 14px; padding: 4px 14px; }
 .dock .btn.v { border-color: var(--chalk); color: var(--chalk); }
-.dock #bVar, .dock #bMod, .dock #bCom { border-color: var(--danger); color: var(--danger); }
-.dock #bVar.fill { background: var(--danger); color: var(--chalk-ink); }
 .spacer { flex: 1; }
 .ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 8px; }
 .ghost:hover { border-color: var(--chalk); color: var(--chalk); }
@@ -283,7 +281,8 @@ label.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 #settingsMenu .btn:hover { background: var(--orig-soft); color: var(--chalk); }
 #settingsMenu .btn.fill { background: none; color: var(--chalk); font-weight: 700; }
 .editbar { flex: none; display: flex; gap: 8px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
-.editbar .btn { padding: 4px 14px; font-size: 14px; }
+.editbar { flex-wrap: wrap; }
+.editbar .btn { padding: 4px 14px; font-size: 14px; background: var(--card); border-color: var(--danger); color: var(--danger); }
 .loc .sec { font-size: 19px; color: var(--ink); }
 .loc { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; flex: none; }
 @media (max-width: 640px) { .loc { display: none; } }
@@ -294,7 +293,7 @@ body.rv .studio-only, body.rv #editBar, body.rv #bVar, body.rv #bMod, body.rv #b
 .expMenu[hidden] { display: none; }
 .expMenu button, .expMenu a { display: block; text-align: left; padding: 7px 10px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .expMenu button:hover, .expMenu a:hover, .expMenu button:focus-visible, .expMenu a:focus-visible { background: var(--orig-soft); color: var(--chalk); }
-.expMenu a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.expMenu button:disabled { opacity: .4; pointer-events: none; }
 body:not(.rv) .rv-only { display: none !important; }
 /* floating button: jump back to the top of the (long) contents column */
 .sideTop { position: sticky; bottom: 12px; align-self: flex-end; margin-top: -8px; flex: none; z-index: 5; display: inline-flex; align-items: center; gap: 6px;
@@ -359,7 +358,7 @@ body:not(.rv) .rv-only { display: none !important; }
     <button class="sideTop" id="sideTop" type="button" hidden aria-label="Back to the top of the contents">&#8593; Top</button>
   </aside>
   <div class="main">
-  <div class="editbar" id="editBar" hidden><button class="btn fill" id="newBtn" type="button">New</button><button class="btn" id="tagBtn" type="button" hidden>Edit</button><button class="btn danger" id="delBtn" type="button" hidden>Delete</button><span class="expWrap" id="expWrap"><button class="btn" id="bExp" type="button" aria-haspopup="true" aria-expanded="false">Export <span aria-hidden="true">&#9662;</span></button><div class="expMenu" id="expMenu" hidden role="menu"><button type="button" id="expDocx" role="menuitem">as .docx</button><a id="expWF" role="menuitem" target="_blank" rel="noopener">to WayFinder</a></div></span></div>
+  <div class="editbar" id="editBar" hidden><button class="btn danger" id="newBtn" type="button">New</button><button class="btn danger" id="tagBtn" type="button" hidden>Edit</button><button class="btn danger" id="delBtn" type="button" hidden>Delete</button><span class="expWrap" id="expWrap"><button class="btn danger" id="bExp" type="button" aria-haspopup="true" aria-expanded="false">Export <span aria-hidden="true">&#9662;</span></button><div class="expMenu" id="expMenu" hidden role="menu"><button type="button" id="expDocx" role="menuitem">as .docx</button><button id="expWF" type="button" role="menuitem">to WayFinder</button></div></span><button class="btn danger" id="bVar" type="button">變化數據</button><button class="btn danger" id="bMod" type="button" title="Make an extension: change the question in a bigger way, as you describe it">延伸挑戰</button><button class="btn danger studio-only" id="bCom" type="button">Comment</button><button class="btn danger" id="bLang" type="button" hidden title="Show this question in the other language">&#20013;&#25991;</button></div>
   <header class="top" id="topRow">
     <button class="ghost" id="sideBtn" type="button" aria-controls="side" aria-expanded="true">☰ Contents</button>
     <span class="loc" id="locTag"></span>
@@ -435,20 +434,16 @@ body:not(.rv) .rv-only { display: none !important; }
     <button class="btn" id="bKK" type="button">Key Knowledge</button>
     <button class="btn" id="bKS" type="button">Key Steps</button>
     <a class="btn" id="bPS" target="_blank" rel="noopener" hidden title="Open the strategy lesson for this question in Way Finder">解題策略</a>
-    <button class="btn v fill" id="bVar" type="button">Variant</button>
-    <button class="btn v" id="bMod" type="button" title="Change the question in a bigger way, as you describe it (not just the numbers)">Modify</button>
-    <button class="btn v" id="bLang" type="button" hidden title="Show this question in the other language">&#20013;&#25991;</button>
     <span class="rate studio-only" id="rateBox" role="group" aria-label="Rating"><button type="button" id="rUp" aria-pressed="false" title="Good (click again to clear)" aria-label="Thumbs up">&#128077;</button><button type="button" id="rDown" aria-pressed="false" title="Needs work (click again to clear)" aria-label="Thumbs down">&#128078;</button></span>
-    <button class="btn studio-only" id="bCom" type="button">Comment</button>
   </nav>
   </div>
 </div>
 
 <div class="ask" id="modAsk" hidden role="dialog" aria-modal="true" aria-labelledby="modTitle"><div class="box">
-  <h3 id="modTitle">Modify this question</h3>
-  <p>Describe how the question should change. Claude rewrites the question, its diagram, the answer and the solution. A Variant only changes numbers; Modify changes the question itself.</p>
+  <h3 id="modTitle">延伸挑戰 (Extension)</h3>
+  <p>Describe how the question should change. Claude rewrites the question, its diagram, the answer and the solution. 變化數據 only changes numbers; 延伸挑戰 changes the question itself.</p>
   <textarea id="modText" placeholder="e.g. Make the centres of symmetry of the two cubes coincide, and ask for the three orthogonal views."></textarea>
-  <div class="row"><button class="btn" id="modCancel" type="button">Cancel</button><button class="btn v fill" id="modGo" type="button">Modify</button></div>
+  <div class="row"><button class="btn" id="modCancel" type="button">Cancel</button><button class="btn v fill" id="modGo" type="button">延伸挑戰</button></div>
 </div></div>
 <button class="ghost" id="focusExit" type="button" hidden title="Show the toolbars again (Esc)">Esc &#10005;</button>
 <div class="busy" id="busy" hidden><div class="box"><div class="spin" aria-hidden="true"></div><div id="busyText">Working…</div><button class="ghost" id="stopBtn" type="button">Stop</button></div></div>
@@ -494,8 +489,9 @@ body:not(.rv) .rv-only { display: none !important; }
   <span class="status" id="tagStatus"></span>
 </div></div>
 
+<div class="modal" id="wfModal" hidden><div class="sheet" style="width:min(520px,calc(100% - 32px))" role="dialog" aria-modal="true" aria-labelledby="wfHead"><h2 id="wfHead" style="margin:0;font-size:20px">Send to Way Finder</h2><p id="wfNote" style="margin:0;line-height:1.55"></p><textarea id="wfData" rows="6" readonly hidden style="width:100%;box-sizing:border-box"></textarea><div class="row"><a class="btn fill" id="wfOpen" target="_blank" rel="noopener">Open Way Finder Studio</a><button class="ghost" id="wfClose" type="button">Close</button></div></div></div>
 <div class="modal" id="qrModal" hidden><div class="sheet" style="width:min(420px,calc(100% - 32px));justify-items:center;text-align:center" role="dialog" aria-modal="true" aria-labelledby="qrHead"><h2 id="qrHead" style="margin:0;font-size:20px">Reader site: scan to open</h2><div id="qrBox" style="background:#fff;padding:12px;border-radius:12px;line-height:0"></div><a id="qrUrl" href="#" target="_blank" rel="noopener" style="word-break:break-all;font-size:14px"></a><span class="status" id="qrStatus"></span><div class="row"><button class="btn fill" id="qrCopy" type="button">Copy link</button><button class="ghost" id="qrClose" type="button">Close</button></div></div></div>
-<div class="modal" id="ovModal" hidden><div class="sheet" style="width:min(520px,calc(100% - 32px))" role="dialog" aria-modal="true" aria-labelledby="ovHead"><h2 id="ovHead" style="margin:0;font-size:20px">Replace the variant?</h2><p id="ovText" style="margin:0;white-space:pre-line;line-height:1.55"></p><div class="row"><button class="btn fill" id="ovYes" type="button">Yes, export first</button><button class="btn" id="ovNo" type="button">No, just replace</button><button class="ghost" id="ovCancel" type="button">Cancel</button></div></div></div>
+<div class="modal" id="ovModal" hidden><div class="sheet" style="width:min(520px,calc(100% - 32px))" role="dialog" aria-modal="true" aria-labelledby="ovHead"><h2 id="ovHead" style="margin:0;font-size:20px">Replace?</h2><p id="ovText" style="margin:0;white-space:pre-line;line-height:1.55"></p><div class="row"><button class="btn fill" id="ovYes" type="button">Yes, export first</button><button class="btn" id="ovNo" type="button">No, just replace</button><button class="ghost" id="ovCancel" type="button">Cancel</button></div></div></div>
 <div class="modal" id="mvModal" hidden><div class="sheet" style="width:min(520px,calc(100% - 32px))" role="dialog" aria-modal="true" aria-labelledby="mvHead"><h2 id="mvHead" style="margin:0;font-size:20px"></h2><p id="mvText" style="margin:0;white-space:pre-line;line-height:1.55"></p><div class="row"><button class="btn fill" id="mvYes" type="button">OK</button></div></div></div>
 
 <script>
@@ -551,7 +547,8 @@ const MAXM = 3, MOD0 = 10;
 S.mods = []; S.tr = false;
 const raw = () => S.vi < 0 ? S.orig : S.vi >= MOD0 ? S.mods[S.vi - MOD0] : S.variants[S.vi];
 const cur = () => { const r = raw(); return r && r.tr && S.tr ? { ...r, ...r.tr, figure_svg: r.tr.figure_svg || r.figure_svg, figs_checked: true } : r; };
-const viewName = () => S.vi < 0 ? "ORIGINAL" : S.vi >= MOD0 ? `MODIFIED ${S.vi - MOD0 + 1}` : `VARIANT ${S.vi + 1}`;
+const extName = (i) => S.mods.length > 1 ? "Extension " + (i + 1) : "Extension";
+const viewName = () => S.vi < 0 ? "ORIGINAL" : S.vi >= MOD0 ? extName(S.vi - MOD0).toUpperCase() : `VARIANT ${S.vi + 1}`;
 const isZh = (x) => { const t = ((x && x.question) || []).join(" ").replace(/\$[^$]*\$/g, ""); const c = (t.match(/[一-鿿]/g) || []).length; return c >= 2 && c >= t.replace(/\s/g, "").length * 0.15; };
 
 /* ---------------- textbook contents (New Discovering Mathematics) ---------------- */
@@ -934,7 +931,7 @@ function renderTabs() {
   };
   mk(S.orig.example ? "Original (example)" : "Original", -1);
   S.variants.forEach((_, i) => mk("Variant " + (i + 1), i));
-  S.mods.forEach((m, i) => mk("Modified " + (i + 1), MOD0 + i));
+  S.mods.forEach((m, i) => mk(extName(i), MOD0 + i));
 }
 let ansKey = null, afUrls = [];
 // drawings that are part of the answer (a histogram, a graph …) are shown under the answer lines
@@ -1000,7 +997,7 @@ function render() {
   $("bVar").disabled = !o || !sample;
   $("bMod").disabled = !o || !sample;
   { const r = raw(), lb = $("bLang"), zh = !!r && isZh(S.tr && r.tr ? r.tr : r);   // the button names the language you would switch TO
-    lb.textContent = zh ? "English" : "\u4e2d\u6587"; lb.hidden = !r || !(sample || r.tr); lb.classList.toggle("fill", !!(S.tr && r && r.tr)); }
+    lb.textContent = zh ? "English" : "\u4e2d\u6587"; lb.hidden = !r || !(sample || r.tr); }
   if (!q) {
     const qt = $("qText"); qt.textContent = "";
     const p = document.createElement("p"); p.className = "empty";
@@ -1537,27 +1534,29 @@ ${seen ? "Use numbers different from these earlier variants:\n" + seen + "\n" : 
 ${FORMAT}`;
 }
 // Variant: one new variant per press. It replaces the variants the question already has; the teacher is asked first and can export them
-function askReplaceVariants() {
+function askReplace(list, one, an) {
   return new Promise((res) => {
     const m = $("ovModal"), done = (v) => { m.hidden = true; res(v); };
-    $("ovText").textContent = `This question already has ${S.variants.length === 1 ? "a variant" : S.variants.length + " variants"}. A new variant will REPLACE ${S.variants.length === 1 ? "it" : "them"}.\n\nExport the current ${S.variants.length === 1 ? "variant" : "variants"} (Word file) before they are replaced?`;
+    const n = list.length, what = n === 1 ? one : one + "s";
+    $("ovHead").textContent = `Replace the ${what}?`;
+    $("ovText").textContent = `This question already has ${n === 1 ? an + " " + one : n + " " + what}. A new ${one} will REPLACE ${n === 1 ? "it" : "them"}.\n\nExport the current ${what} (Word file) before ${n === 1 ? "it is" : "they are"} replaced?`;
     $("ovYes").onclick = () => done("yes"); $("ovNo").onclick = () => done("no"); $("ovCancel").onclick = () => done("cancel");
     m.hidden = false; $("ovYes").focus();
   });
 }
-async function exportCurrentVariants() {
+async function exportList(list, nameOf, one) {
   const dl = await window.claude?.use?.("downloads");
   if (!dl) { toast("Files can't be downloaded in this view. Open this page on claude.ai."); return false; }
   busy(true, "Creating the Word file…"); $("stopBtn").hidden = true;
   try {
-    for (let i = 0; i < S.variants.length; i++) {
-      const name = "Variant " + (i + 1), blob = await buildDocx(S.variants[i], name);
+    for (let i = 0; i < list.length; i++) {
+      const name = nameOf(i), blob = await buildDocx(list[i], name);
       busy(false);
       await dl.save({ filename: `${name.replace(" ", "")}_${stamp()}.docx`, data: blob });
       busy(true, "Creating the Word file…");
     }
     return true;
-  } catch (e) { if (!(e && e.code === "declined")) toast("Couldn't create the Word file. The variant was not replaced."); return false; }
+  } catch (e) { if (!(e && e.code === "declined")) toast(`Couldn't create the Word file. The ${one} was not replaced.`); return false; }
   finally { busy(false); $("stopBtn").hidden = false; }
 }
 $("bVar").onclick = async () => {
@@ -1565,9 +1564,9 @@ $("bVar").onclick = async () => {
   const base = S.orig;
   const old = S.variants.slice();
   if (old.length) {
-    const a = await askReplaceVariants();
+    const a = await askReplace(old, "variant", "a");
     if (a === "cancel") return;
-    if (a === "yes" && !(await exportCurrentVariants())) return;
+    if (a === "yes" && !(await exportList(old, (i) => "Variant " + (i + 1), "variant"))) return;
   }
   const prompt = variantPrompt(base, old);
   ctl = new AbortController(); busy(true, old.length ? "Claude is writing a new variant… the old one is replaced once it is ready." : "Claude is writing a variant…");
@@ -1604,7 +1603,15 @@ Rewrite the question so that it follows the teacher's request exactly. Keep ever
 Variety key: ${Math.random().toString(36).slice(2, 8)}
 ${FORMAT}`;
 }
-$("bMod").onclick = () => { if (!sample || !raw()) return; $("modAsk").hidden = false; $("modText").focus(); };
+$("bMod").onclick = async () => {
+  if (!sample || !raw()) return;
+  if (S.mods.length) {
+    const old = S.mods.slice(), a = await askReplace(old, "extension", "an");
+    if (a === "cancel") return;
+    if (a === "yes" && !(await exportList(old, extName, "extension"))) return;
+  }
+  $("modAsk").hidden = false; $("modText").focus();
+};
 $("modCancel").onclick = () => { $("modAsk").hidden = true; };
 $("modText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("modGo").click(); if (e.key === "Escape") $("modCancel").click(); });
 $("modGo").onclick = async () => {
@@ -1612,18 +1619,16 @@ $("modGo").onclick = async () => {
   if (!sample || !base) return;
   if (!note) { toast("Describe how the question should change."); return; }
   $("modAsk").hidden = true;
-  const full = S.mods.length >= MAXM;
-  if (full) toast("You can keep 3 modified questions. Modified 1 will be deleted, and 2 and 3 become 1 and 2.");
-  ctl = new AbortController(); busy(true, "Claude is modifying the question… drawings can take a minute or two.");
+  ctl = new AbortController(); busy(true, "Claude is writing the extension… drawings can take a minute or two.");
   try {
     const d = valid(await sample.json(modifyPrompt(base, note), { signal: ctl.signal, modelTier: "complex", cache: false }));
     if (!d) throw { code: "invalid_json" };
     d.instruction = note; d.from = viewName().toLowerCase();
-    const keep = [...S.mods, d].slice(-MAXM);
-    S.mods = keep; S.vi = MOD0 + keep.length - 1; S.tr = false; S.answer = false; render();
+    const keep = [d];
+    S.mods = keep; S.vi = MOD0; S.tr = false; S.answer = false; render();
     if (S.orig && S.orig.id && db && canWrite) {
       try { await db.doc("bank/" + S.orig.id).update({ mods: keep }); $("modText").value = ""; }
-      catch (e) { toast("The modified question is on screen but couldn't be saved with the question."); }
+      catch (e) { toast("The extension is on screen but couldn't be saved with the question."); }
     } else $("modText").value = "";
   } catch (e) { if (e.code !== "cancelled") toast(codeMsg(e)); $("modAsk").hidden = false; }
   finally { busy(false); }
@@ -1758,7 +1763,7 @@ function stamp() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); 
 async function exportDoc() {
   const q = cur();
   if (!q) return;
-  const name = S.vi < 0 ? "Original" : S.vi >= MOD0 ? `Modified ${S.vi - MOD0 + 1}` : `Variant ${S.vi + 1}`;
+  const name = S.vi < 0 ? "Original" : S.vi >= MOD0 ? extName(S.vi - MOD0) : `Variant ${S.vi + 1}`;
   busy(true, "Creating the Word file…"); $("stopBtn").hidden = true;
   try {
     const blob = await buildDocx(q, name);
@@ -1772,34 +1777,37 @@ async function exportDoc() {
     toast(e && e.code === "unavailable" ? "Files can't be downloaded in this view." : "Couldn't create the Word file. Try again.");
   } finally { busy(false); $("stopBtn").hidden = false; }
 }
-// Export: [as .docx] saves what is on screen; [to WayFinder] opens the Way Finder Editor in a new tab with the ORIGINAL
-// question in the address (after #, so it never reaches a server and works before the Reader site is synced). Way Finder
-// shows it and waits for the teacher to press its analyse button; nothing is sent to Claude from here.
-const WF_EDITOR = "https://polya-coach.brucemath.workers.dev/editor";
-function b64url(s) {
-  const bytes = new TextEncoder().encode(s); let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function wfLink(o) {
-  const q = { id: o.id, book: o.book || "", volume: o.volume || "", chapter: o.chapter || "", section: o.section || "", number: o.number || "", type: o.type || "", topic: o.topic || "",
-    question: o.question || [], answer: o.answer || [], solution: o.solution || [], keyKnowledge: o.keyKnowledge || [], keySteps: o.keySteps || [], figure_svg: o.figure_svg || "" };
-  return WF_EDITOR + "#ipq=" + b64url(JSON.stringify(q));
+const WF_STUDIO = "https://claude.ai/artifact/78QUv37FAqGkoeXg8GjMUY";
+function wfText(o) {
+  return JSON.stringify({ app: "way-finder-ip", id: o.id, book: o.book || "", volume: o.volume || "", chapter: o.chapter || "", section: o.section || "", number: o.number || "", type: o.type || "", topic: o.topic || "",
+    question: o.question || [], answer: o.answer || [], solution: o.solution || [], keyKnowledge: o.keyKnowledge || [], keySteps: o.keySteps || [], figure_svg: o.figure_svg || "" });
 }
 function setExpMenu(open) { $("expMenu").hidden = !open; $("bExp").setAttribute("aria-expanded", String(open)); }
 $("bExp").onclick = (e) => {
   e.stopPropagation();
   const open = $("expMenu").hidden;
   if (open) {
-    const o = S.orig, a = $("expWF"), ok = !!(o && o.id);
-    a.setAttribute("aria-disabled", String(!ok));
-    if (ok) a.href = wfLink(o); else a.removeAttribute("href");
-    a.title = ok ? "Opens the Way Finder Editor in a new tab with the original of this question. Sign in there, then press 分析並建立題目." : "Only questions saved in the bank can be sent.";
+    const b = $("expWF"), ok = !!(S.orig && S.orig.id);
+    b.disabled = !ok;
+    b.title = ok ? "Copies the original of this question, to paste into Way Finder Studio." : "Only questions saved in the bank can be sent.";
   }
   setExpMenu(open);
 };
 $("expDocx").onclick = () => { setExpMenu(false); exportDoc(); };
-$("expWF").onclick = () => { setTimeout(() => setExpMenu(false), 0); toast("Way Finder opens in a new tab. Sign in there, then press 分析並建立題目."); };
+$("expWF").onclick = async () => {
+  const o = S.orig;
+  if (!o || !o.id) return;
+  setExpMenu(false);
+  const text = wfText(o), ok = await copyText(text);
+  $("wfNote").textContent = ok ? "The question is copied. Open Way Finder Studio, click anywhere on its page, then press Ctrl+V."
+    : "Couldn't copy automatically. Select all of the text below and press Ctrl+C. Then open Way Finder Studio, click anywhere on its page and press Ctrl+V.";
+  $("wfData").value = text; $("wfData").hidden = ok;
+  $("wfOpen").href = WF_STUDIO;
+  $("wfModal").hidden = false;
+  if (!ok) $("wfData").select();
+};
+$("wfClose").onclick = () => { $("wfModal").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("wfModal").hidden = true; });
 document.addEventListener("click", (e) => { if (!$("expMenu").hidden && !e.target.closest("#expWrap")) setExpMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("expMenu").hidden) setExpMenu(false); });
 
@@ -1867,9 +1875,10 @@ function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
   return qrLib || (qrLib = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = () => ok(window.qrcode); sc.onerror = () => { qrLib = null; no(); }; document.head.append(sc); }));
 }
-async function copyLink() {
-  try { await navigator.clipboard.writeText(READER_URL); return true; } catch (e) {}
-  try { const t = document.createElement("textarea"); t.value = READER_URL; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } catch (e) { return false; }
+const copyLink = () => copyText(READER_URL);
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } catch (e) { return false; }
 }
 $("linkBtn").onclick = async () => {
   $("qrUrl").href = READER_URL; $("qrUrl").textContent = READER_URL; $("qrBox").textContent = ""; $("qrModal").hidden = false;
