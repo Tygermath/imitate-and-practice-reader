@@ -8,7 +8,7 @@
 window.claude = { use: async (n) => n === 'downloads' ? { save: async ({ filename, data }) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
   document.body.append(a); a.click(); a.remove(); } } : null };</script>
-<title>Fluency Builder - Imitate and Practice Reader</title>
+<title>Fluency Builder Reader</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
@@ -109,7 +109,7 @@ mjx-assistive-mml { position: absolute !important; clip: rect(1px, 1px, 1px, 1px
 #teachView.nocard .splitter { display: none; }
 #teachView.nocard .question.sized { height: auto !important; max-height: none; overflow: visible; }
 /* focus mode: side bar and the bars above and below are folded away; Esc brings them back */
-body.focus .side, body.focus #editBar, body.focus #topRow, body.focus #dock { display: none !important; }
+body.focus .side, body.focus #editBar, body.focus #topRow, body.focus #partBar, body.focus #dock { display: none !important; }
 #focusExit { position: fixed; top: 8px; right: 12px; z-index: 30; opacity: .55; }
 #focusExit:hover, #focusExit:focus-visible { opacity: 1; }
 /* with the solution open, the card takes the whole blank area under the question */
@@ -332,12 +332,13 @@ body:not(.rv) .rv-only { display: none !important; }
 
 <div id="app">
   <aside class="side" id="side" aria-label="Question bank">
-    <div class="brand">Fluency Builder<small style="display:block;margin-top:2px;font-size:12px;font-weight:600;letter-spacing:.02em">- Imitate and Practice <span id="brandTag" style="color:var(--muted)">· Reader</span></small></div>
+    <div class="brand">Fluency Builder<small style="display:block;margin-top:2px;font-size:12px;font-weight:600;letter-spacing:.02em"><span id="brandTag" style="color:var(--muted)">· Reader</span></small></div>
     <div id="settingsRow" hidden>
       <div class="viewRow"><button class="btn studio-only" id="viewBtn" type="button" title="See the question bank as students see it">Go to Reader &rarr;</button><button class="btn rv-only fill" id="backStudio" type="button" title="Back to the editor">&larr; Back to Studio</button></div>
       <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button>
       <div id="settingsMenu" hidden>
         <button class="btn studio-only" id="syncBtn" type="button" title="Saves bank.json. Then ask Claude Code to sync the Reader site.">Sync Reader site</button>
+        <button class="btn studio-only" id="assessBtn" type="button" title="Download all Quiz and Exam questions as a JSON file for the Assessment Studio">Export Quiz/Exam for Assessment</button>
         <button class="btn studio-only" id="batchBtn" type="button">Prepare 1 variant and figures for each question in Book 1, Ch 1-3</button>
         <button class="btn rv-only" id="linkBtn" type="button">Reader public link</button>
       </div>
@@ -532,6 +533,8 @@ const EXAMPLE = {
 const S = { orig: EXAMPLE, variants: [], showing: "orig", answerFor: null, images: [] };
 // question bank: B.all = every stored question, B.list = those matching the filter row
 const B = { all: [], list: [], idx: -1, loaded: false, lastId: null, f: { book: "", root: "", topic: "", vol: "", chap: "", sec: "", type: "", cat: "", diff: "", q: "" } };
+const HEAVY = ["figure_svg", "answer_figures", "answer", "solution", "variants", "mods", "tr"];
+B.raw = new Map(); B.det = new Map(); B.moved = new Set();
 function save() { try { localStorage.setItem("tb_prefs", JSON.stringify({ f: B.f, lastId: S.orig && S.orig.id || B.lastId })); } catch (e) {} }
 function load() { try { const d = JSON.parse(localStorage.getItem("tb_prefs") || "null"); if (d && d.f) { B.f = { ...B.f, ...d.f }; B.lastId = d.lastId || null; } } catch (e) {} }
 // S.vi: which one is on screen, -1 = the original, 0..2 = Variant 1..3. S.answer: the answer card is open.
@@ -1304,8 +1307,17 @@ function matches(d) {
     (!f.vol || d.volume === f.vol) && (!f.chap || String(d.chapter) === f.chap) && (!f.sec || d.section === f.sec);
 }
 const stuVar = {};
+let selWant = null;
 function showIndex(i) {
   const d = B.list[i] || null;
+  selWant = d && d.id;
+  if (d && !isFull(d)) {
+    const id = d.id, t = setTimeout(() => toast("Loading the question…"), 700);
+    loadBody(id).then(() => { clearTimeout(t); if (selWant !== id) return; const j = B.list.findIndex((x) => x.id === id); if (j >= 0) showIndex(j); })
+      .catch(() => { clearTimeout(t); if (selWant === id) toast("Couldn't load the question. Try again."); });
+    return;
+  }
+  for (const n of [B.list[i + 1], B.list[i - 1]]) if (n && !isFull(n)) loadBody(n.id).catch(() => {});
   const same = d && S.orig && S.orig.id === d.id;
   B.idx = d ? i : -1;
   // the variants a question has made are stored with it, so they are there again next time
@@ -1340,7 +1352,9 @@ async function addToBank(rec) {
   rec = { ...rec, createdAt: Date.now() };
   if (db && canWrite) {
     try {
-      const ref = await db.collection("bank").add(rec);
+      const ref = db.collection("bank").doc(), [rl, rh] = splitRec(rec);
+      await db.doc("body/" + ref.id).set({ ...rh, qid: ref.id }); B.det.set(ref.id, rh);
+      await ref.set(rl); B.raw.set(ref.id, rl);
       // make sure the new question is visible under the current filters
       if (!matches(rec)) { B.f = { ...B.f, ...locOf(rec), type: "", cat: "", diff: "", q: "" }; initFilterValues(); }
       B.lastId = ref.id;
@@ -1420,13 +1434,13 @@ $("delBtn").onclick = async () => {
   const o = S.orig; if (!o || !o.id || !db) return;
   if (!delArm) { $("delBtn").textContent = "Press again"; delArm = setTimeout(disarmDel, 4000); return; }
   disarmDel();
-  try { await db.doc("bank/" + o.id).delete(); B.all = B.all.filter((d) => d.id !== o.id); applyFilters(null); toast("Question deleted"); }
+  try { await db.doc("bank/" + o.id).delete(); db.doc("body/" + o.id).delete().catch(() => {}); B.all = B.all.filter((d) => d.id !== o.id); applyFilters(null); toast("Question deleted"); }
   catch (e) { toast("Couldn't delete the question. Try again."); }
 };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("tagModal").hidden) $("tagModal").hidden = true; });
 async function persistEdit(id, rec, msg) {
   $("tagSave").disabled = true;
-  try { const b = edBuild(rec); await db.doc("bank/" + id).update({ ...b.doc, updatedAt: Date.now() }); b.apply(); $("tagModal").hidden = true; $("edReview").hidden = true; toast(msg || "Question updated"); if (edCtx && edCtx.locked) { ansKey = null; render(); } }
+  try { const b = edBuild(rec); await upd(id, { ...b.doc, updatedAt: Date.now() }); b.apply(); $("tagModal").hidden = true; $("edReview").hidden = true; toast(msg || "Question updated"); if (edCtx && edCtx.locked) { ansKey = null; render(); } }
   catch (e) { $("tagStatus").className = "status err"; $("tagStatus").textContent = "Couldn't save the changes. Try again."; }
   finally { $("tagSave").disabled = false; }
 }
@@ -1511,10 +1525,85 @@ $("revBack").onclick = () => { $("edReview").hidden = true; $("edQ").focus(); };
 $("tagDel").onclick = async () => {
   const id = S.orig && S.orig.id; if (!id) return;
   if (!$("tagDel").dataset.armed) { $("tagDel").dataset.armed = "1"; $("tagDel").textContent = "Press again to delete for good"; return; }
-  try { await db.doc("bank/" + id).delete(); B.all = B.all.filter((d) => d.id !== id); $("tagModal").hidden = true; applyFilters(null); toast("Question deleted"); }
+  try { await db.doc("bank/" + id).delete(); db.doc("body/" + id).delete().catch(() => {}); B.all = B.all.filter((d) => d.id !== id); $("tagModal").hidden = true; applyFilters(null); toast("Question deleted"); }
   catch (e) { $("tagStatus").className = "status err"; $("tagStatus").textContent = "Couldn't delete the question. Try again."; }
 };
 // the read-only Reader site has no database: it shows the bank saved in data/bank.json
+function strip(x) { const { qid, ...b } = x || {}; return b; }
+function legacy(id) { if (B.moved.has(id)) return false; const r = B.raw.get(id); return !!r && HEAVY.some((k) => k in r); }
+function isFull(d) { return !db || !d || !d.id || B.det.has(d.id) || legacy(d.id); }
+function build(d) { const b = B.det.get(d.id); return !b ? d : legacy(d.id) ? { ...b, ...d } : { ...d, ...b }; }
+function rawDoc(d) { const x = d.data(); B.raw.set(d.id, x); return { id: d.id, ...x }; }
+function splitRec(o) { const l = {}, h = {}; for (const k in o) if (k !== "id") (HEAVY.includes(k) ? h : l)[k] = o[k]; return [l, h]; }
+function refreshEntries(ids) {
+  const want = new Set(ids), made = new Map();
+  B.all = B.all.map((d) => { if (!want.has(d.id)) return d; const r = B.raw.get(d.id), n = build(r ? { id: d.id, ...r } : d); made.set(d.id, n); return n; });
+  B.list = B.list.map((d) => made.get(d.id) || d);
+  if (S.orig && made.has(S.orig.id)) S.orig = made.get(S.orig.id);
+}
+const updQ = new Map();
+function upd(id, fields) { const p = (updQ.get(id) || Promise.resolve()).catch(() => {}).then(() => updNow(id, fields)); updQ.set(id, p); return p; }
+async function updNow(id, fields) {
+  const raw = B.raw.get(id) || {}, [rl, rh] = splitRec(raw), [l, h] = splitRec(fields), old = legacy(id);
+  if (old || Object.keys(h).length) {
+    let b = B.det.get(id);
+    if (!b) { const s = await db.doc("body/" + id).get(); b = s.exists ? strip(s.data()) : {}; }
+    const nb = old ? { ...b, ...rh, ...h } : { ...b, ...h };
+    await db.doc("body/" + id).set({ ...nb, qid: id });
+    B.det.set(id, nb);
+  }
+  if (old) { const nl = { ...rl, ...l }; await db.doc("bank/" + id).set(nl); B.raw.set(id, nl); B.moved.add(id); }
+  else if (Object.keys(l).length) { await db.doc("bank/" + id).update(l); B.raw.set(id, { ...raw, ...l }); }
+  refreshEntries([id]);
+}
+const bodyWait = new Map();
+function loadBody(id) {
+  if (!db || B.det.has(id) || legacy(id)) return Promise.resolve();
+  if (!bodyWait.has(id)) bodyWait.set(id, db.doc("body/" + id).get()
+    .then((s) => { if (!B.det.has(id)) B.det.set(id, s.exists ? strip(s.data()) : { answer: [], solution: [] }); refreshEntries([id]); })
+    .finally(() => bodyWait.delete(id)));
+  return bodyWait.get(id);
+}
+async function fetchAllBodies() {
+  let last = null; const got = [];
+  for (;;) {
+    let q = db.collection("body"); if (last != null) q = q.where("qid", ">", last);
+    const s = await q.orderBy("qid").limit(1000).get();
+    for (const d of s.docs) { B.det.set(d.id, strip(d.data())); got.push(d.id); }
+    if (s.docs.length < 1000) break;
+    last = s.docs[s.docs.length - 1].data().qid;
+  }
+  refreshEntries(got);
+}
+async function ensureBodies(list) {
+  const miss = list.filter((d) => !isFull(d));
+  if (!miss.length) return;
+  if (miss.length > 60) { await fetchAllBodies(); return; }
+  for (let i = 0; i < miss.length; i += 6) await Promise.all(miss.slice(i, i + 6).map((d) => loadBody(d.id)));
+}
+let migRun = false, migT = null; const migSkip = new Set();
+function planMigrate() { if (!migRun && !migT) migT = setTimeout(() => { migT = null; migrate(); }, 3000); }
+let laterT = null;
+function later(f) { if (!migRun) return f(); clearTimeout(laterT); laterT = setTimeout(f, 500); }
+async function migrate() {
+  if (migRun || !db || !canWrite || batchRun) return;
+  const taken = new Set(), next = () => B.all.find((d) => legacy(d.id) && !migSkip.has(d.id) && !taken.has(d.id));
+  if (!next()) return;
+  migRun = true; const total = B.all.filter((d) => legacy(d.id)).length; let n = 0;
+  if (total > 20) toast(`Making the question list lighter: moving figures and answers of ${total} questions. Keep this page open and in front until it says Done.`);
+  const worker = async () => {
+    for (let d = next(); d; d = next()) {
+      taken.add(d.id);
+      try { await upd(d.id, {}); n++; if (n % 100 === 0) toast(`Making the question list lighter: ${n} of ${total} moved. Keep this page open.`); }
+      catch (e) { if (e && e.code === "resource_exhausted") await new Promise((r) => setTimeout(r, 8000)); else migSkip.add(d.id); }
+      finally { taken.delete(d.id); }
+    }
+  };
+  try {
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (total > 20) toast(`Done: ${n} questions moved. The question list now opens faster.`);
+  } finally { migRun = false; clearTimeout(laterT); laterT = null; applyFilters((S.orig && S.orig.id) || null); }
+}
 async function loadStatic() {
   try { const r = await fetch("data/bank.json", { cache: "no-cache" }); const j = await r.json(); B.all = Array.isArray(j.questions) ? j.questions : []; }
   catch (e) { B.all = []; toast("The questions could not be loaded. Reload the page."); }
@@ -1532,7 +1621,7 @@ async function loadStatic() {
   const W = []; let want = B.lastId, failed = false;
   const merge = () => {
     const m = new Map(); for (const w of W) for (const d of w.docs) m.set(d.id, d);
-    B.all = [...m.values()];
+    B.all = [...m.keys()].map((id) => build({ id, ...B.raw.get(id) })); if (B.loaded) planMigrate();
     const done = W.every((w) => w.ready) && W[W.length - 1].docs.length < 1000;
     if (want && (done || m.has(want))) { const k = want; want = null; applyFilters(k); return; }
     applyFilters((S.orig && S.orig.id) || want);
@@ -1544,10 +1633,10 @@ async function loadStatic() {
     if (from != null) q = q.where("createdAt", ">=", from);
     q.orderBy("createdAt").limit(1000).onSnapshot((snap) => {
       if (!snap.metadata.fromCache) { w.ready = true; if (W[0] === w) { clearTimeout(slow); B.loaded = true; } }
-      w.docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      w.docs = snap.docs.map(rawDoc);
       const lastAt = w.docs.length >= 1000 ? w.docs[w.docs.length - 1].createdAt : null;
       if (w === W[W.length - 1] && lastAt != null && lastAt !== from && W.length < 25) openWindow(lastAt);
-      merge();
+      later(merge);
     }, () => {
       clearTimeout(slow); B.loaded = true; w.ready = true;
       if (!failed) { failed = true; toast("The question bank stopped responding. Reload the page to reconnect."); }
@@ -1609,7 +1698,7 @@ $("bVar").onclick = async () => {
     S.variants = keep; S.vi = 0; S.answer = false; render();
     // keep it with the question so it can be opened again later
     if (base.id && db && canWrite) {
-      try { await db.doc("bank/" + base.id).update({ variants: keep }); }
+      try { await upd(base.id, { variants: keep }); }
       catch (e) { toast("The variant is on screen but couldn't be saved with the question."); }
     }
   } catch (e) { if (e.code !== "cancelled") toast(codeMsg(e)); }
@@ -1619,7 +1708,7 @@ $("bVar").onclick = async () => {
 // saves whatever is on screen with its question: the original's own fields, or the Variant / Modified list it belongs to
 async function persistView(forOrig) {
   const o = S.orig; if (!(o && o.id && db && canWrite)) return;
-  await db.doc("bank/" + o.id).update(S.vi < 0 ? (forOrig || {}) : S.vi >= MOD0 ? { mods: S.mods } : { variants: S.variants });
+  await upd(o.id, S.vi < 0 ? (forOrig || {}) : S.vi >= MOD0 ? { mods: S.mods } : { variants: S.variants });
 }
 
 /* ---------------- Modify: a bigger change to the question, as the teacher describes it ---------------- */
@@ -1659,7 +1748,7 @@ $("modGo").onclick = async () => {
     const keep = [d];
     S.mods = keep; S.vi = MOD0; S.tr = false; S.answer = false; render();
     if (S.orig && S.orig.id && db && canWrite) {
-      try { await db.doc("bank/" + S.orig.id).update({ mods: keep }); $("modText").value = ""; }
+      try { await upd(S.orig.id, { mods: keep }); $("modText").value = ""; }
       catch (e) { toast("The extension is on screen but couldn't be saved with the question."); }
     } else $("modText").value = "";
   } catch (e) { if (e.code !== "cancelled") toast(codeMsg(e)); $("modAsk").hidden = false; }
@@ -1846,16 +1935,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("expM
 /* ---------------- studio only: batch variants and sync to the Reader site ---------------- */
 function refreshAdmin() {
   $("settingsRow").hidden = !((db && canWrite) || rv);
-  const left = B.all.filter(needsPrep).length;
-  $("batchBtn").textContent = left ? `Prepare 1 variant and figures for each question in Book 1, Ch 1-3 (${left} left)` : "Book 1, Ch 1-3 are ready (1 variant each, figures drawn)";
-  $("batchBtn").disabled = !left || !sample || batchRun;
+  const left = B.all.filter(needsPrep).length, unk = B.all.filter((d) => inBatchScope(d) && !isFull(d)).length;
+  $("batchBtn").textContent = left || unk ? `Prepare 1 variant and figures for each question in Book 1, Ch 1-3 (${unk ? "press to check what is left" : left + " left"})` : "Book 1, Ch 1-3 are ready (1 variant each, figures drawn)";
+  $("batchBtn").disabled = (!left && !unk) || !sample || batchRun;
 }
 var batchRun = false;
 const BATCH_VARIANTS = 1;   // the batch makes this many variants per question
 const inBatchScope = (d) => d.book !== "HLE" && d.book !== "FREE" && String(d.volume) === "1" && [1, 2, 3].includes(Number(d.chapter));   // for now only NDM Book 1, Chapters 1-3
-function needsPrep(d) { return !!d && !!d.id && inBatchScope(d) && ((d.variants || []).length < BATCH_VARIANTS || needsFigs(d) || (d.variants || []).some(needsFigs)); }
+function needsPrep(d) { return !!d && !!d.id && isFull(d) && inBatchScope(d) && ((d.variants || []).length < BATCH_VARIANTS || needsFigs(d) || (d.variants || []).some(needsFigs)); }
 $("batchBtn").onclick = async () => {
   if (batchRun || !sample || !canWrite) return;
+  try { busy(true, "Reading the questions…"); await ensureBodies(B.all.filter(inBatchScope)); } catch (e) { toast("Couldn't read the questions. Try again."); return; } finally { busy(false); }
   const queue = B.all.filter(needsPrep);
   if (!queue.length) return;
   batchRun = true; ctl = new AbortController(); const signal = ctl.signal;
@@ -1871,7 +1961,7 @@ $("batchBtn").onclick = async () => {
           const v = valid(await sample.json(variantPrompt(d, vs), { signal, modelTier: "default", cache: false }));
           if (!v) throw { code: "invalid_json" };
           vs = [...vs, v];
-          await db.doc("bank/" + d.id).update({ variants: vs });
+          await upd(d.id, { variants: vs });
           d.variants = vs;
         }
         // draw the figures the answers need now, so that nobody waits for them in class and the Reader site has them
@@ -1883,7 +1973,7 @@ $("batchBtn").onclick = async () => {
             catch (e) { if (e && e.code === "cancelled") break; item.figs_checked = true; }
           }
         }
-        if (changed) { d.variants = vs; await db.doc("bank/" + d.id).update({ variants: vs, answer_figures: d.answer_figures || [], figs_checked: true }); }
+        if (changed) { d.variants = vs; await upd(d.id, { variants: vs, answer_figures: d.answer_figures || [], figs_checked: true }); }
         if (vs.length >= BATCH_VARIANTS) done++;
       } catch (e) { if (e && e.code === "cancelled") break; fail++; }
       show();
@@ -1897,6 +1987,23 @@ $("batchBtn").onclick = async () => {
 // preview the Reader as students see it (no editing, only Answer in the dock), and go back
 var rv = false, rvWrite = false;
 $("settingsBtn").onclick = () => { const m = $("settingsMenu"); m.hidden = !m.hidden; $("settingsBtn").setAttribute("aria-expanded", String(!m.hidden)); };
+$("assessBtn").onclick = async () => {
+  const list = B.all.filter((d) => d.type === "Quiz" || d.type === "Exam");
+  if (!list.length) { toast("There are no Quiz or Exam questions."); return; }
+  const dl = await window.claude?.use?.("downloads");
+  if (!dl) { toast("Files can't be downloaded in this view. Open this page on claude.ai."); return; }
+  busy(true, `Reading ${list.length} Quiz/Exam questions…`);
+  try {
+    await ensureBodies(list);
+    const ids = new Set(list.map((d) => d.id));
+    const out = B.all.filter((d) => ids.has(d.id)).map(({ qid, ...d }) => d);
+    const blob = new Blob([JSON.stringify({ source: "Fluency Builder", savedAt: Date.now(), count: out.length, questions: out })], { type: "application/json" });
+    busy(false);
+    await dl.save({ filename: `assessment_items_${stamp()}.json`, data: blob });
+    toast(`Downloaded ${out.length} Quiz/Exam questions.`);
+  } catch (e) { if (!(e && e.code === "declined")) toast("Couldn't export the questions. Try again."); }
+  finally { busy(false); }
+};
 $("settingsMenu").addEventListener("click", (e) => { if (e.target.closest("button")) { $("settingsMenu").hidden = true; $("settingsBtn").setAttribute("aria-expanded", "false"); } });
 $("viewBtn").onclick = () => { rv = true; rvWrite = canWrite; canWrite = false; document.body.classList.add("rv"); S.answer = false; applyFilters((S.orig && S.orig.id) || null); toast("Reader view. Press “Back to Studio” to edit again."); };
 $("backStudio").onclick = () => { rv = false; canWrite = rvWrite; document.body.classList.remove("rv"); applyFilters((S.orig && S.orig.id) || null); };
@@ -1926,6 +2033,8 @@ $("syncBtn").onclick = async () => {
   try {
     const dl = await window.claude?.use?.("downloads");
     if (!dl) { toast("Files can't be downloaded in this view. Open this page on claude.ai."); return; }
+    busy(true, "Reading every question…");
+    try { await ensureBodies(B.all); } finally { busy(false); }
     const questions = B.all.map((d) => ({ ...d }));
     const blob = new Blob([JSON.stringify({ app: "imitate-and-practice", savedAt: new Date().toISOString(), count: questions.length, questions })], { type: "application/json" });
     await dl.save({ filename: "bank.json", data: blob });
