@@ -326,6 +326,9 @@ body:not(.rv) .rv-only { display: none !important; }
 .dock .rate button { width: 42px; height: 42px; font-size: 22px; border-color: var(--line); }
 .dock .rate button.on { border-color: var(--chalk); }
 .dock .rate button#rDown.on { border-color: var(--variant); }
+#syncBar { border: 2px solid #c62828; background: #fdecea; color: #8e1b1b; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
+#syncBar.ok { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
+#syncBar .btn { border-color: #c62828; color: #c62828; padding: 6px 10px; font-size: 14px; }
 [hidden] { display: none !important; }
 #editBar, #newBtn, #tagBtn, #delBtn, #settingsRow, #bVar, #bMod, #bExp, #bCom, #comCard, #rateBox, .studio-only { display: none !important; }
 </style>
@@ -333,6 +336,7 @@ body:not(.rv) .rv-only { display: none !important; }
 <div id="app">
   <aside class="side" id="side" aria-label="Question bank">
     <div class="brand">Fluency Builder<small style="display:block;margin-top:2px;font-size:12px;font-weight:600;letter-spacing:.02em"><span id="brandTag" style="color:var(--muted)">· Reader</span></small></div>
+    <div id="syncBar" class="studio-only" role="status" hidden></div>
     <div id="settingsRow" hidden>
       <div class="viewRow"><button class="btn studio-only" id="viewBtn" type="button" title="See the question bank as students see it">Go to Reader &rarr;</button><button class="btn rv-only fill" id="backStudio" type="button" title="Back to the editor">&larr; Back to Studio</button></div>
       <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button>
@@ -1152,6 +1156,41 @@ $("bAns").onclick = () => { S.answer = !S.answer; if (S.answer) { S.comment = fa
 
 /* ---------------- Claude ---------------- */
 let sample = null, imgLimits = null, ctl = null, db = null, canWrite = false;
+// sync reminder: a write to the bank marks the Reader (reader/data/bank.json) out of date until bank.json is saved again.
+// Writes that touch only teacher-only fields (comment, ratings) are not published, so they do not count.
+const PRIVATE_FIELDS = new Set(["comment", "rating", "thumbUp", "thumbDown", "updatedAt"]);
+let syncDone = false, pendingAt = 0;
+function syncPaint() {
+  const b = $("syncBar"); if (!b) return;
+  let dl = 0; try { dl = Number(localStorage.getItem("tb_dl_at") || 0); } catch (e) {}
+  const dirty = pendingAt > dl;
+  b.hidden = !db || !(dirty || syncDone); b.classList.toggle("ok", !dirty);
+  b.innerHTML = dirty ? '<div>⚠ 題庫有修改尚未發布：學生版（Reader）還看不到。請跟 Claude 說「發布」。</div><button class="btn" type="button" id="syncGo">備用：自己存 bank.json</button>'
+    : '<div>✓ 已存 bank.json。要更新學生版，請跟 Claude 說「發布」（或雙擊 Sync Reader.bat）。</div>';
+  const g = $("syncGo"); if (g) g.onclick = () => $("syncBtn").click();
+}
+function markUnsynced() { syncDone = false; syncPaint(); }
+function markSynced() { try { localStorage.setItem("tb_dl_at", String(Date.now())); } catch (e) {} syncDone = true; syncPaint(); }
+let rawDb = null;
+const quietIds = new Set();
+async function refreshPending() {
+  if (!rawDb) return;
+  try {
+    const snap = await rawDb.collection("pending").limit(1000).get();
+    let m = 0; snap.docs.forEach((d) => { const at = Number((d.data() || {}).at) || 0; if (at > m) m = at; });
+    pendingAt = m; syncPaint();
+  } catch (e) {}
+}
+window.addEventListener("focus", refreshPending);
+function notePending(path, op) { if (!rawDb || !path || path.startsWith("pending/") || quietIds.has(path.split("/")[1])) return; try { Promise.resolve(rawDb.collection("pending").doc(path.replace(/\//g, "~")).set({ path, op, at: Date.now() })).then(() => { pendingAt = Date.now(); syncPaint(); }).catch(() => {}); } catch (e) {} }
+const wrapRef = (r, path) => new Proxy({}, { get: (_, k) => { const v = r[k]; if (typeof v !== "function") return v;
+  if (k === "set" || k === "update") return async (x, ...a) => { const out = await v.call(r, x, ...a); if (Object.keys(x || {}).some((f) => !PRIVATE_FIELDS.has(f))) { markUnsynced(); notePending(path, k); } return out; };
+  if (k === "delete") return async (...a) => { const out = await v.apply(r, a); markUnsynced(); notePending(path, "delete"); return out; };
+  return v.bind(r); } });
+const wrapDb = (o, prefix = "") => new Proxy({}, { get: (_, k) => { const v = o[k]; if (typeof v !== "function") return v;
+  if (k === "doc") return (...a) => { const ref = v.apply(o, a); const p = a.length ? (prefix ? prefix + "/" + a[0] : String(a[0])) : prefix + "/" + ref.id; return wrapRef(ref, p); };
+  if (k === "collection") return (...a) => wrapDb(v.apply(o, a), prefix ? prefix + "/" + a[0] : String(a[0]));
+  return v.bind(o); } });
 // graphs with axes are drawn on grid paper so heights and positions can be read off
 const LABELS = `LABELS: no label (vertex letter, length, number) may touch or lie on any line, dashed lines included, and every label must lie fully inside the picture (leave room at the right edge for numbers such as 14.1). Put a vertex letter in the free space outside its corner, away from every edge that meets there; put a length beside its edge, or inside the face if another line crosses it; keep about 3 px clear of lines. Check each label against the lines before answering. HIDDEN EDGES of solids: an edge is dashed only where a face in front of it hides it; where it passes through an opening (for example the open top of a trough) or beyond the outline of the nearer face, draw it solid. An edge can therefore be partly dashed and partly solid: split it at the point where it crosses the outline of the face that hides it.`;
 const GRID = `GRAPHS ON GRID PAPER: when a diagram is a statistical or coordinate graph (histogram, bar chart, line graph, scatter plot, function graph, scaled number line), do NOT draw grid lines yourself: the page draws the grid paper behind your drawing. Instead give a grid object describing the plotting area: {"x0": svg x of the left end of the x scale, "x1": svg x of the right end, "xMin": the value at x0, "xMax": the value at x1, "xMajor": spacing of the labelled x ticks, "xMinor": spacing of the grid lines in x, "y0": svg y of the BOTTOM of the y scale, "y1": svg y of the TOP, "yMin": the value at y0, "yMax": the value at y1, "yMajor": spacing of the labelled y ticks, "yMinor": spacing of the grid lines in y}. Choose the minor spacing so the grid is easy to read (for example 1 when the labelled ticks are 5 apart, 2 when they are 10 apart). The axes, ticks, bars, points and labels must use exactly the same scale as the grid object, and nothing may fill the plotting area with an opaque background. The grid object is null when the diagram is not a graph.`;
@@ -1592,10 +1631,10 @@ async function migrate() {
   if (total > 20) toast(`Making the question list lighter: moving figures and answers of ${total} questions. Keep this page open and in front until it says Done.`);
   const worker = async () => {
     for (let d = next(); d; d = next()) {
-      taken.add(d.id);
+      taken.add(d.id); quietIds.add(d.id);
       try { await upd(d.id, {}); n++; if (n % 100 === 0) toast(`Making the question list lighter: ${n} of ${total} moved. Keep this page open.`); }
       catch (e) { if (e && e.code === "resource_exhausted") await new Promise((r) => setTimeout(r, 8000)); else migSkip.add(d.id); }
-      finally { taken.delete(d.id); }
+      finally { taken.delete(d.id); quietIds.delete(d.id); }
     }
   };
   try {
@@ -1610,6 +1649,7 @@ async function loadStatic() {
 }
 (async () => {
   try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (db) { rawDb = db; db = wrapDb(db); syncPaint(); refreshPending(); }
   if (!db && window.READER) { await loadStatic(); return; }
   if (!db) { B.loaded = true; applyFilters(null); return; }
   try { const user = await window.claude?.use?.("user"); const w = user ? await user.can("data.write") : null; canWrite = w !== false; } catch (e) { canWrite = true; }
@@ -2020,11 +2060,12 @@ $("syncBtn").onclick = async () => {
     const questions = B.all.map((d) => ({ ...d }));
     const blob = new Blob([JSON.stringify({ app: "imitate-and-practice", savedAt: new Date().toISOString(), count: questions.length, questions })], { type: "application/json" });
     await dl.save({ filename: "bank.json", data: blob });
+    markSynced();
     $("mvHead").textContent = "bank.json saved: the Reader site is NOT updated yet";
     $("mvText").textContent = `The file holds all ${questions.length} questions. This page cannot publish to GitHub by itself.
 
 Next step, either:
-1. Tell Claude Code: “Sync the Reader site” (no file needed). Or
+1. Tell Claude: “發布” (Claude merges only the changed questions and updates the Reader site). Or
 2. Double-click “Sync Reader.bat” in C:\Claude\imitate-and-practice.
 
 Students see the new version one or two minutes after that.`;
