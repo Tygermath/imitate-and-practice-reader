@@ -108,9 +108,11 @@ mjx-assistive-mml { position: absolute !important; clip: rect(1px, 1px, 1px, 1px
 /* no card open (only the question is shown): no divider and the question takes its natural height */
 #teachView.nocard .splitter { display: none; }
 #teachView.nocard .question.sized { height: auto !important; max-height: none; overflow: visible; }
-/* focus mode: side bar and the bars above and below are folded away; Esc brings them back */
-body.focus .side, body.focus #editBar, body.focus #topRow, body.focus #partBar, body.focus #dock { display: none !important; }
-#focusExit { position: fixed; top: 8px; right: 12px; z-index: 30; opacity: .55; }
+/* focus mode (also full screen): side bar, edit bar, part bar and dock are folded away; a slim top row keeps the location, the speaker and previous / next; Esc brings them back */
+body.focus .side, body.focus #editBar, body.focus #partBar, body.focus #dock, body.focus #sideBtn, body.focus #tagChips, body.focus #vTabs, body.focus #focusBtn { display: none !important; }
+body.focus #topRow { padding-block: 4px; padding-right: 100px; }
+.chip.spk { font-size: 19px; font-weight: 700; padding: 2px 12px; color: var(--chalk); border-color: var(--chalk); flex: none; }
+#focusExit { position: fixed; top: 4px; right: 12px; z-index: 30; opacity: .55; }
 #focusExit:hover, #focusExit:focus-visible { opacity: 1; }
 /* with the solution open, the card takes the whole blank area under the question */
 .answer.expanded { inset: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; box-sizing: border-box;
@@ -326,6 +328,57 @@ body:not(.rv) .rv-only { display: none !important; }
 .dock .rate button { width: 42px; height: 42px; font-size: 22px; border-color: var(--line); }
 .dock .rate button.on { border-color: var(--chalk); }
 .dock .rate button#rDown.on { border-color: var(--variant); }
+#ansScroll { display: contents; }
+.fwin, .fwhd { display: none; }
+#topRow:has(#fwRead:not([hidden])) { flex-wrap: wrap; row-gap: 6px; }
+#fwRead[aria-pressed="true"], #fwThink[aria-pressed="true"] { border-color: var(--chalk); color: var(--chalk); background: var(--orig-soft); font-weight: 700; }
+#teachView.float .question, #teachView.float .splitter { display: none; }
+#teachView.float .board { overflow: hidden; isolation: isolate; }
+#teachView.float #u2Card, #teachView.float #comCard { z-index: 100; }
+#teachView.float .fwin, #teachView.float #ansCard { position: absolute; right: auto; bottom: auto; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; max-height: none;
+  padding: 0; overflow: visible; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+#teachView.float #ansCard { border-top: 6px solid var(--chalk); }
+#teachView.float #ansCard.variant { border-top-color: var(--variant); }
+#teachView.float .fwanim { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+@media (prefers-reduced-motion: reduce) { #teachView.float .fwanim { transition: none; } }
+body.fwdrag { user-select: none; -webkit-user-select: none; }
+#winQ { --accent: var(--chalk); }
+#winF { --accent: var(--variant); }
+.fwh { flex: none; box-sizing: border-box; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 5px 0 12px; border-top: 4px solid var(--accent); border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0; font-size: 13px; color: var(--muted); background: var(--card); }
+.fwh .t { flex: 1; font-weight: 500; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fwh button { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; padding: 0; }
+.fwh button:hover { background: var(--orig-soft); color: var(--chalk); }
+.fwh, #teachView.float #ansCard .head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fwbig .fwh, #teachView.float #ansCard.fwbig .head { cursor: default; }
+.fwb { flex: 1 1 auto; min-height: 0; box-sizing: border-box; position: relative; overflow: auto; border-radius: 0 0 11px 11px; }
+#winQ .fwb { padding: 14px 18px; }
+#winF .fwb { overflow: hidden; background: #fff; }
+.fwcol .fwh { border-bottom-color: transparent; border-radius: 11px; }
+.fwcol .fwb { display: none; }
+#winQ .partbar { margin: 0 0 8px; }
+#winQ .qtext { display: flow-root; }
+#winF .qfig { position: absolute; inset: 0; box-sizing: border-box; max-width: none; border: 0; border-radius: 0; }
+#winF .qfig img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+#teachView.float #ansCard .head { flex: none; box-sizing: border-box; min-height: 34px; margin: 0; padding: 2px 10px 2px 14px; border-bottom: 1px solid var(--line); }
+#teachView.float #ansCard .head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#teachView.float #ansCard .head .link { flex: none; white-space: nowrap; }
+#teachView.float #ansCard #figBtn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#teachView.float #ansScroll { display: block; flex: 1 1 auto; min-height: 0; box-sizing: border-box; position: relative; overflow: auto; padding: 10px 18px 14px; border-radius: 0 0 11px 11px; }
+#teachView.float #ansBody { font-size: 1em; }
+#teachView.float #solBody { font-size: .9em; }
+#teachView.float #ansFigs figure { flex: 1 1 240px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+#teachView.float #ansFigs img { max-height: var(--figmax, 300px); object-fit: contain; }
+#teachView.float .fwhd { display: block; position: absolute; z-index: 3; touch-action: none; }
+#teachView.float .fwbig > .fwhd, #teachView.float .fwcol > .fwhd:not(.h-e):not(.h-w) { display: none; }
+.fwhd.h-n { top: -5px; left: 12px; right: 12px; height: 10px; cursor: ns-resize; }
+.fwhd.h-s { bottom: -5px; left: 12px; right: 12px; height: 10px; cursor: ns-resize; }
+.fwhd.h-e { right: -5px; top: 12px; bottom: 12px; width: 10px; cursor: ew-resize; }
+.fwhd.h-w { left: -5px; top: 12px; bottom: 12px; width: 10px; cursor: ew-resize; }
+.fwhd.h-ne { top: -5px; right: -5px; width: 16px; height: 16px; cursor: nesw-resize; }
+.fwhd.h-sw { bottom: -5px; left: -5px; width: 16px; height: 16px; cursor: nesw-resize; }
+.fwhd.h-nw { top: -5px; left: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
+.fwhd.h-se { bottom: -5px; right: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
 #syncBar { border: 2px solid #c62828; background: #fdecea; color: #8e1b1b; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
 #syncBar.ok { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
 #syncBar .btn { border-color: #c62828; color: #c62828; padding: 6px 10px; font-size: 14px; }
@@ -343,7 +396,7 @@ body:not(.rv) .rv-only { display: none !important; }
       <div id="settingsMenu" hidden>
         <button class="btn studio-only" id="syncBtn" type="button" title="Saves bank.json. Then ask Claude Code to sync the Reader site.">Sync Reader site</button>
         <button class="btn studio-only" id="batchBtn" type="button">Prepare 1 variant and figures for each question in Book 1, Ch 1-3</button>
-        <button class="btn rv-only" id="linkBtn" type="button">Reader public link</button>
+        <button class="btn" id="linkBtn" type="button">Reader public link</button>
       </div>
     </div>
     <section class="sgroup" role="search" aria-label="Filters">
@@ -352,7 +405,7 @@ body:not(.rv) .rv-only { display: none !important; }
         <summary><span>Filter</span><span class="fcount" id="fCount" hidden></span></summary>
         <div class="foldbody">
           <label class="field"><span>SCENARIO</span><select id="fType"></select></label>
-          <label class="field"><span>COMPETENCY</span><select id="fCat"></select></label>
+          <label class="field" style="display:none"><span>COMPETENCY</span><select id="fCat"></select></label>
           <label class="field"><span>LEVEL</span><select id="fDiff"></select></label>
         </div>
       </details>
@@ -368,10 +421,14 @@ body:not(.rv) .rv-only { display: none !important; }
   <header class="top" id="topRow">
     <button class="ghost" id="sideBtn" type="button" aria-controls="side" aria-expanded="true">☰ Contents</button>
     <span class="loc" id="locTag"></span>
+    <span class="chip spk" id="spkChip" hidden></span>
     <span class="chips" id="tagChips" style="flex:none"></span>
     <nav class="tabs" id="vTabs" aria-label="Original and variants"></nav>
     <span class="spacer"></span>
-    <button class="ghost" id="focusBtn" type="button" title="Hide the side bar and toolbars for the most reading and writing space (press Esc to bring them back)">&#9974; Focus</button>
+    <button class="ghost" id="fwHome" type="button" hidden title="Put every window back to the Reading layout">Home</button>
+    <button class="ghost" id="fwRead" type="button" hidden aria-pressed="false" title="Reading layout: large text beside the figure">Reading</button>
+    <button class="ghost" id="fwThink" type="button" hidden aria-pressed="false" title="Thinking layout: small text, the figure as large as possible">Thinking</button>
+    <button class="ghost" id="focusBtn" type="button" title="Full screen without the side bar and toolbars, for the most reading and writing space (press Esc to leave focus and full screen)">&#9974; Focus</button>
     <span class="nav"><button class="ghost" id="prevQ" type="button" aria-label="Previous question">◀</button><span id="posQ">–</span><button class="ghost" id="nextQ" type="button" aria-label="Next question">▶</button></span>
   </header>
 
@@ -423,9 +480,11 @@ body:not(.rv) .rv-only { display: none !important; }
           <button class="link" id="figBtn" type="button" hidden>Draw figure</button>
           <button class="link" id="solBtn" type="button">Show solution</button>
           <button class="link" id="ansClose" type="button" aria-label="Close answer">Close</button></div>
+        <div id="ansScroll">
         <div class="ans" id="ansBody"></div>
         <div class="afigs" id="ansFigs"></div>
         <div class="sol" id="solBody" hidden></div>
+        </div>
       </div>
     </div>
   </section>
@@ -446,7 +505,7 @@ body:not(.rv) .rv-only { display: none !important; }
   <textarea id="modText" placeholder="e.g. Make the centres of symmetry of the two cubes coincide, and ask for the three orthogonal views."></textarea>
   <div class="row"><button class="btn" id="modCancel" type="button">Cancel</button><button class="btn v fill" id="modGo" type="button">延伸挑戰</button></div>
 </div></div>
-<button class="ghost" id="focusExit" type="button" hidden title="Show the toolbars again (Esc)">Esc &#10005;</button>
+<button class="ghost" id="focusExit" type="button" hidden title="Leave focus and full screen (Esc)">Esc &#10005;</button>
 <div class="busy" id="busy" hidden><div class="box"><div class="spin" aria-hidden="true"></div><div id="busyText">Working…</div><button class="ghost" id="stopBtn" type="button">Stop</button></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="modal" id="tagModal" hidden><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="tagHead">
@@ -460,6 +519,7 @@ body:not(.rv) .rv-only { display: none !important; }
       <label class="field"><span>UNDERSTANDING² · KEY STEPS · THE MAIN STOPS ON THE WAY TO THE ANSWER · ONE LINE PER STEP</span><textarea id="edKS" rows="3"></textarea></label>
       <label class="field"><span>UNDERSTANDING² · IMAGINATION · WHAT IS NEEDED, AS A PICTURE · ONE LINE PER PARAGRAPH</span><textarea id="edIm" rows="2"></textarea></label>
       <label class="field"><span>UNDERSTANDING² · MANTRA · WHAT IS NEEDED, AS A SOUND · ONE LINE PER PARAGRAPH</span><textarea id="edMa" rows="2"></textarea></label>
+      <label class="field"><span>SPEAKER · THE STUDENT WHO EXPLAINS THIS QUESTION · SHOWN IN THE TOP BAR</span><input type="text" id="edSpk" placeholder="Student who explains this question" autocomplete="off"></label>
       <label class="field"><span>COMMENT · ONE LINE PER PARAGRAPH · SHOWN ONLY IN STUDIO</span><textarea id="edCom" rows="3"></textarea></label>
       <label class="check" id="edFigWrap"><input type="checkbox" id="edFig" checked> Keep the diagram</label>
       <button class="ghost" id="edRedraw" type="button">Redraw the diagram (graphs on grid paper)</button>
@@ -535,7 +595,7 @@ const EXAMPLE = {
 /* ---------------- state ---------------- */
 const S = { orig: EXAMPLE, variants: [], showing: "orig", answerFor: null, images: [] };
 // question bank: B.all = every stored question, B.list = those matching the filter row
-const B = { all: [], list: [], idx: -1, loaded: false, lastId: null, f: { book: "", root: "", topic: "", vol: "", chap: "", sec: "", type: "", cat: "", diff: "", q: "" } };
+const B = { all: [], list: [], idx: -1, loaded: false, lastId: null, f: { book: "", root: "", topic: "", vol: "", half: "", chap: "", sec: "", type: "", cat: "", diff: "", q: "" } };
 const HEAVY = ["figure_svg", "answer_figures", "answer", "solution", "variants", "mods", "tr"];
 B.raw = new Map(); B.det = new Map(); B.moved = new Set();
 function save() { try { localStorage.setItem("tb_prefs", JSON.stringify({ f: B.f, lastId: S.orig && S.orig.id || B.lastId })); } catch (e) {} }
@@ -545,6 +605,7 @@ S.vi = -1; S.answer = false;
 S.part = 0;      // which part is on screen when a long question is split
 S.split = null;  // null = decide by length, true/false = the teacher's choice
 const MAXV = 3;
+const FLOAT_CH = ["2-1"];
 // S.vi: -1 = Original, 0..2 = Variant 1..3, MOD0.. = Modified 1..3 (a bigger change the teacher described).
 // S.tr: show the stored translation (record.tr) of the question on screen, when it has one.
 const MAXM = 3, MOD0 = 10;
@@ -568,6 +629,9 @@ const isHle = (v) => /^H/.test(String(v || ""));
 const isMid = (v) => /^M\d{4}$/.test(String(v || ""));
 const volBook = (v) => isHle(v) ? "HLE" : isMid(v) ? "MID" : "NDM";
 const volLabel = (v) => isHle(v) ? "翰林 " + (HLE_VOL[v] || v) : isMid(v) ? "Midterm " + v.slice(1) : "Book " + v;
+// NDM Books 1-3 are shown as halves A and B (the data keeps volume "1".."3"); the number is the last chapter of part A
+const NDM_A_LAST = {"1": 7, "2": 7, "3": 6};
+const halfOf = (v, c) => NDM_A_LAST[v] && c ? (Number(c) <= NDM_A_LAST[v] ? "A" : "B") : "";
 const rootOf = (d) => isFree(d) ? "free" : d.book === "HLE" ? "hle" : d.book === "MID" ? "mid" : "ndm";
 
 // questions that do not come from a textbook are filed by area of mathematics
@@ -626,7 +690,7 @@ function tagGrid(el, p) {
   <label class="field"><span>SEMESTER</span><select id="${p}Sem"></select></label>
   <label class="field"><span>GRADE</span><select id="${p}Grade"></select></label>
   <label class="field"><span>SCENARIO</span><select id="${p}Type"></select></label>
-  <label class="field"><span>COMPETENCY</span><select id="${p}Cat"></select></label>
+  <label class="field" style="display:none"><span>COMPETENCY</span><select id="${p}Cat"></select></label>
   <label class="field"><span>LEVEL</span><select id="${p}Diff"></select></label>
   <label class="field"><span>NUMBER</span><input id="${p}Num" placeholder="1, 2, 3, ..."></label>`;
   setupSelects(p, "—");
@@ -652,8 +716,8 @@ function readTags(p) {
     section: free ? "" : $(p + "Sec").value, type: $(p + "Type").value, category: $(p + "Cat").value, difficulty: $(p + "Diff").value, number: $(p + "Num").value.trim() };
 }
 // where a question sits in the tree, as filter values
-const locOf = (d) => isFree(d) ? { root: "free", topic: d.topic || "", vol: "", chap: "", sec: "" }
-  : { root: rootOf(d), topic: "", vol: d.volume || "", chap: d.chapter ? String(d.chapter) : "", sec: d.section || "" };
+const locOf = (d) => isFree(d) ? { root: "free", topic: d.topic || "", vol: "", half: "", chap: "", sec: "" }
+  : { root: rootOf(d), topic: "", vol: d.volume || "", half: "", chap: d.chapter ? String(d.chapter) : "", sec: d.section || "" };
 function chapTitle(vol, n) { const c = (TOC[vol] || []).find((c) => String(c.n) === String(n)); return c ? c.title : ""; }
 function secTitle(vol, n, s) { const c = (TOC[vol] || []).find((c) => String(c.n) === String(n)); const x = c && c.sections.find((z) => z[0] === s); return x ? x[1] : ""; }
 const plain = (lines) => (lines || []).join(" ").replace(/\\[a-zA-Z]+|[${}^_]/g, " ").replace(/\s+/g, " ").trim();
@@ -665,9 +729,9 @@ try { openKeys = new Set(JSON.parse(localStorage.getItem("tb_open") || "[]")); }
 function saveOpen() { try { localStorage.setItem("tb_open", JSON.stringify([...openKeys])); } catch (e) {} }
 try { if (!localStorage.getItem("tb_open2")) { openKeys.add("r:ndm"); localStorage.setItem("tb_open2", "1"); saveOpen(); } } catch (e) {}
 let lastReveal = null;
-function setLoc(v, c, s) { B.f.root = v ? (isHle(v) ? "hle" : isMid(v) ? "mid" : "ndm") : ""; B.f.topic = ""; B.f.vol = v; B.f.chap = c; B.f.sec = s; applyFilters(null); }
-function setRoot(r) { B.f.root = r; B.f.topic = ""; B.f.vol = ""; B.f.chap = ""; B.f.sec = ""; applyFilters(null); }
-function setTopic(t) { B.f.root = "free"; B.f.topic = t; B.f.vol = ""; B.f.chap = ""; B.f.sec = ""; applyFilters(null); }
+function setLoc(v, c, s, h) { B.f.root = v ? (isHle(v) ? "hle" : isMid(v) ? "mid" : "ndm") : ""; B.f.topic = ""; B.f.vol = v; B.f.half = h || ""; B.f.chap = c; B.f.sec = s; applyFilters(null); }
+function setRoot(r) { B.f.root = r; B.f.topic = ""; B.f.vol = ""; B.f.half = ""; B.f.chap = ""; B.f.sec = ""; applyFilters(null); }
+function setTopic(t) { B.f.root = "free"; B.f.topic = t; B.f.vol = ""; B.f.half = ""; B.f.chap = ""; B.f.sec = ""; applyFilters(null); }
 // a question is named by its type and the number the teacher gave it: "Example 4", "Exercise 3a"
 const typeWord = (d) => d.type === "Worked example" ? "Example" : d.type === "Exercise" ? "Exercise" : d.type === "Discussion" ? "Discussion" : d.type === "Quiz" ? "Quiz" : d.type === "Exam" ? "Exam" : "Question";
 const qName = (d) => typeWord(d) + (d.number ? " " + d.number : "");
@@ -720,12 +784,12 @@ function renderTree(o) {
   if (o && o.id && o.id !== lastReveal) {
     lastReveal = o.id;
     if (isFree(o)) { openKeys.add("r:free"); openKeys.add("t:" + (o.topic || "")); saveOpen(); }
-    else if (o.volume) { openKeys.add("r:" + rootOf(o)); openKeys.add("v:" + o.volume); openKeys.add(`c:${o.volume}:${o.chapter}`); openKeys.add(`s:${o.volume}:${o.section}`); saveOpen(); }
+    else if (o.volume) { openKeys.add("r:" + rootOf(o)); openKeys.add("v:" + o.volume + halfOf(o.volume, o.chapter)); openKeys.add(`c:${o.volume}:${o.chapter}`); openKeys.add(`s:${o.volume}:${o.section}`); saveOpen(); }
   }
   const auto = new Set();
   if (searching) for (const d of pool) {
     if (isFree(d)) { auto.add("r:free"); auto.add("t:" + (d.topic || "")); }
-    else { auto.add("r:" + rootOf(d)); auto.add("v:" + d.volume); auto.add(`c:${d.volume}:${d.chapter}`); auto.add(`s:${d.volume}:${d.section}`); }
+    else { auto.add("r:" + rootOf(d)); auto.add("v:" + d.volume + halfOf(d.volume, d.chapter)); auto.add(`c:${d.volume}:${d.chapter}`); auto.add(`s:${d.volume}:${d.section}`); }
   }
   const all = document.createElement("button"); all.type = "button"; all.className = "node" + (!f.root && !f.vol ? " sel" : "");
   all.innerHTML = '<span class="t"></span><span class="cnt"></span>'; all.firstChild.textContent = "All questions"; all.lastChild.textContent = pool.length;
@@ -772,9 +836,11 @@ function renderTree(o) {
   const freePool = pool.filter(isFree);
   const bookRoot = (rootKey, label, bookCode, bpool, vols) => {
     const rootB = node("r:" + rootKey, label, bpool.length, f.root === rootKey && !f.vol, () => setRoot(rootKey));
-    for (const v of vols) {
-      const dv = node("v:" + v, isMid(v) ? v.slice(1) : volLabel(v), got(byV, v).length, f.vol === v && !f.chap, () => setLoc(v, "", ""), { book: bookCode, volume: v, chapter: "", section: "", topic: "" });
-      lazy(dv, () => { for (const ch of TOC[v]) {
+    for (const v of vols) for (const h of NDM_A_LAST[v] ? ["A", "B"] : [""]) {
+      const chs = TOC[v].filter((ch) => !h || halfOf(v, ch.n) === h);
+      const n = h ? chs.reduce((k, ch) => k + got(byC, v + "|" + ch.n).length, 0) : got(byV, v).length;
+      const dv = node("v:" + v + h, isMid(v) ? v.slice(1) : volLabel(v) + h, n, f.vol === v && (f.half || "") === h && !f.chap, () => setLoc(v, "", "", h), h ? null : { book: bookCode, volume: v, chapter: "", section: "", topic: "" });
+      lazy(dv, () => { for (const ch of chs) {
         const cn = String(ch.n), inC = got(byC, v + "|" + cn);
         const dc = node(`c:${v}:${cn}`, isMid(v) ? ch.title : `${cn} ${ch.title}`, inC.length, f.vol === v && f.chap === cn && !f.sec, () => setLoc(v, cn, ""), { book: bookCode, volume: v, chapter: Number(cn), section: "", topic: "" });
         lazy(dc, () => { for (const [sn, st] of ch.sections) {
@@ -996,10 +1062,12 @@ function paintAnswer() {
   if (key !== ansKey || card.hidden) {
     ansKey = key;
     renderLines($("ansBody"), pv.answer); renderSolution($("solBody"), pv.solution); paintAnsFigs(pv.figs);
-    $("solBody").hidden = true; $("solBtn").textContent = "Show solution"; card.scrollTop = 0;
+    $("solBody").hidden = true; $("solBtn").textContent = "Show solution"; card.scrollTop = $("ansScroll").scrollTop = 0;
   }
   card.classList.add("expanded"); // always the whole blank area under the question, above the buttons
+  const opening = card.hidden;
   card.hidden = false;
+  if (opening && FW.on) fwPlaceAnswer(false);
 }
 function render() {
   if (S.vi >= MOD0) { if (S.vi - MOD0 >= S.mods.length) S.vi = S.mods.length ? MOD0 + S.mods.length - 1 : S.variants.length - 1; }
@@ -1015,7 +1083,7 @@ function render() {
   $("editBar").hidden = !canWrite; $("newBtn").hidden = !canWrite; if (typeof refreshAdmin === "function") refreshAdmin(); // readers (students) can browse and make their own variants, not add or change questions
   renderTabs();
   { // where this question sits: book, chapter, section, name and number
-    const parts = !o || !o.id ? [] : isFree(o) ? [o.topic || "Not tied to a textbook"] : isMid(o.volume) ? [volLabel(o.volume), chapTitle(o.volume, o.chapter), secTitle(o.volume, o.chapter, o.section)] : [o.volume ? volLabel(o.volume) : "", o.chapter ? "Ch " + o.chapter : "", o.section || ""];
+    const parts = !o || !o.id ? [] : isFree(o) ? [o.topic || "Not tied to a textbook"] : isMid(o.volume) ? [volLabel(o.volume), chapTitle(o.volume, o.chapter), secTitle(o.volume, o.chapter, o.section)] : [o.volume ? volLabel(o.volume) + halfOf(o.volume, o.chapter) : "", !o.section && o.chapter ? "Ch " + o.chapter : "", o.section || ""];
     const items = o && o.id ? [...parts, qName(o)].filter(Boolean) : (o && o.example ? ["Example"] : []);
     const box = $("locTag"); box.textContent = "";
     items.forEach((t, k) => {
@@ -1023,8 +1091,9 @@ function render() {
       if (o && o.id && k === items.length - 1) { const e = document.createElement("span"); e.className = "sec"; e.textContent = t; box.append(e); } else box.append(t);
     });
     box.title = items.join(" · ");
+    { const sp = $("spkChip"), v = o && o.id ? String(o.speaker || "").trim() : ""; sp.hidden = !v; sp.textContent = v ? "\u{1F3A4} " + v : ""; }
     const tc = $("tagChips"); tc.textContent = "";
-    if (o && o.id) [o.difficulty, o.category].filter(Boolean).forEach(t => { const c = document.createElement("span"); c.className = "tagtxt"; c.textContent = t; tc.append(c); });
+    if (o && o.id) [o.difficulty].filter(Boolean).forEach(t => { const c = document.createElement("span"); c.className = "tagtxt"; c.textContent = t; tc.append(c); });
     { const rt = (o && (o.rating || (o.thumbDown ? "down" : o.thumbUp ? "up" : ""))) || ""; for (const [id, v] of [["rUp", "up"], ["rDown", "down"]]) { const b = $(id); b.classList.toggle("on", rt === v); b.setAttribute("aria-pressed", String(rt === v)); b.disabled = !(o && o.id && db && canWrite); } }
     { const has = !!(o && o.comment && o.comment.length); $("bCom").textContent = has ? "Comment \u25CF" : "Comment"; $("bCom").disabled = !(o && o.id); if (comKey !== (o && o.id)) { S.comment = false; S.u2 = false; comKey = o && o.id; } }
   }
@@ -1038,7 +1107,7 @@ function render() {
     const qt = $("qText"); qt.textContent = "";
     const p = document.createElement("p"); p.className = "empty";
     p.textContent = !B.loaded && db ? "Loading the question bank…" : "No questions match these filters. Change a filter, or add one with New question.";
-    qt.append(p); showFigure(""); paintAnswer(); paintComment(); paintExtra(); return;
+    qt.append(p); showFigure(""); paintAnswer(); paintComment(); paintExtra(); paintFloat(); return;
   }
   const pk = (o && o.id || "x") + ":" + S.vi;
   if (pk !== lastPartKey) { lastPartKey = pk; S.part = 0; }
@@ -1052,7 +1121,7 @@ function render() {
     if (pv.split) { $("partPrev").disabled = pv.i <= 0; $("partNext").disabled = pv.i >= pv.n - 1; }
     $("partToggle").textContent = pv.split ? "Show all parts" : "One part at a time";
   }
-  paintAnswer(); paintComment(); paintExtra();
+  paintAnswer(); paintComment(); paintExtra(); paintFloat();
 }
 let lastPartKey = null, comKey = null;
 function paintComment() {
@@ -1083,8 +1152,15 @@ $("partToggle").onclick = () => { const q = cur(); if (!q) return; S.split = !pa
 // focus mode and the divider: the divider only shows while a card (answer, understanding², comment) is open
 function setFocus(on) {
   document.body.classList.toggle("focus", on); $("focusExit").hidden = !on;
-  if (on) toast("Toolbars hidden. Press Esc to bring them back.");
+  const el = document.documentElement;
+  try {
+    if (on && !document.fullscreenElement && el.requestFullscreen) Promise.resolve(el.requestFullscreen()).catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) Promise.resolve(document.exitFullscreen()).catch(() => {});
+  } catch (e) {}
+  if (on) toast("Full screen, toolbars hidden. Press Esc to leave focus and full screen.");
 }
+// the browser handles Esc in full screen itself: when full screen ends, focus mode ends too
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("focus")) setFocus(false); });
 $("focusBtn").onclick = () => setFocus(true);
 $("focusExit").onclick = () => setFocus(false);
 document.addEventListener("keydown", (e) => {
@@ -1099,9 +1175,255 @@ document.addEventListener("keydown", (e) => {
   for (const c of cards) if (c) mo.observe(c, { attributes: true, attributeFilter: ["hidden"] });
   sync();
 })();
+const FW = { on: false, key: "", wins: null, order: [], layout: "read", moved: false, dirty: false, ar: 1.5, qRaf: 0, aRaf: 0 };
+const FW_GAP = 16, FW_MINW = 180, FW_MINH = 100, FW_HEAD = 36, FW_FIGW = 22, FW_FIGH = 56, FW_WIDE = 900;
+const fwBoard = document.querySelector("#teachView .board");
+const fwSize = () => ({ W: fwBoard.clientWidth, H: fwBoard.clientHeight });
+function fwClamp(r, col) {
+  const { W, H } = fwSize();
+  const w = Math.min(Math.max(r.w, FW_MINW), W), h = Math.min(Math.max(r.h, FW_MINH), H);
+  return { x: Math.min(Math.max(r.x, 0), Math.max(0, W - w)), y: Math.min(Math.max(r.y, 0), Math.max(0, H - (col ? FW_HEAD : h))), w, h };
+}
+function fwShown(w) {
+  const { W, H } = fwSize();
+  const r = w.big ? { x: 12, y: 12, w: Math.max(FW_MINW, W - 24), h: Math.max(FW_MINH, H - 24) } : w.rect;
+  return { ...r, h: w.col ? FW_HEAD : r.h };
+}
+function fwApply(w, anim) {
+  const r = fwShown(w), st = w.el.style;
+  clearTimeout(w.timer);
+  w.el.classList.toggle("fwanim", anim);
+  if (anim) w.timer = setTimeout(() => w.el.classList.remove("fwanim"), 320);
+  st.left = Math.round(r.x) + "px"; st.top = Math.round(r.y) + "px";
+  st.width = Math.round(r.w) + "px"; st.height = Math.round(r.h) + "px";
+  w.el.classList.toggle("fwcol", w.col); w.el.classList.toggle("fwbig", w.big);
+  if (w.btn) {
+    w.btn.textContent = w.col ? "+" : "−";
+    w.btn.setAttribute("aria-expanded", String(!w.col));
+    w.btn.setAttribute("aria-label", w.col ? "Expand" : "Collapse");
+  }
+}
+function fwFront(w) {
+  FW.order = [...FW.order.filter((x) => x !== w), w];
+  FW.order.forEach((x, i) => { x.el.style.zIndex = i + 1; });
+}
+function fwButtons() {
+  $("fwRead").hidden = $("fwThink").hidden = !FW.on;
+  $("fwHome").hidden = !FW.on || !FW.dirty;
+  for (const [id, name] of [["fwRead", "read"], ["fwThink", "think"]]) $(id).setAttribute("aria-pressed", String(!FW.moved && FW.layout === name));
+}
+function fwManual() { FW.moved = FW.dirty = true; fwButtons(); }
+function fwTextH(width, fs) {
+  const el = FW.wins.q.el, st = el.style, ts = $("qText").style, was = [st.width, st.height, ts.fontSize];
+  el.classList.remove("fwanim", "fwcol");
+  st.width = width + "px"; st.height = "auto"; ts.fontSize = fs + "px";
+  const h = Math.ceil(el.getBoundingClientRect().height) + 1;
+  [st.width, st.height, ts.fontSize] = was;
+  void el.offsetHeight;
+  return h;
+}
+function fwRects(name) {
+  const { W, H } = fwSize(), G = FW_GAP, read = name === "read";
+  const fs = read ? Math.round(Math.min(30, Math.max(18, innerWidth * 0.021))) : 16;
+  const fig = (x, y, aw, ah) => {
+    const w = Math.max(0, Math.min(aw - FW_FIGW, (ah - FW_FIGH) * FW.ar));
+    return { x, y, w: w + FW_FIGW, h: w / FW.ar + FW_FIGH };
+  };
+  if (W >= FW_WIDE) {
+    const tw = read ? Math.round(0.6 * (W - 3 * G)) : Math.max(260, Math.round(0.3 * W)), x = 2 * G + tw;
+    return { q: { x: G, y: G, w: tw, h: Math.min(fwTextH(tw, fs), H - 2 * G) }, f: fig(x, G, W - G - x, read ? Math.min(H - 2 * G, 0.7 * H) : H - 2 * G) };
+  }
+  const w = W - 2 * G, th = fwTextH(w, fs);
+  if (read) {
+    const fh = (w - FW_FIGW) / FW.ar + FW_FIGH, k = Math.min(1, Math.max(0, (H - 3 * G) / (th + fh)));
+    return { q: { x: G, y: G, w, h: th * k }, f: { x: G, y: 2 * G + th * k, w, h: fh * k } };
+  }
+  const qh = Math.min(th, Math.max(FW_MINH, Math.floor(0.35 * H))), f = fig(G, 2 * G + qh, w, H - 3 * G - qh);
+  f.x = G + (w - f.w) / 2;
+  return { q: { x: G, y: G, w, h: qh }, f };
+}
+function fwLayout(name, anim) {
+  FW.layout = name; FW.moved = false; fwButtons();
+  const { W, H } = fwSize();
+  if (!W || !H) return;
+  const { q, f } = FW.wins, r = fwRects(name);
+  q.col = f.col = q.big = f.big = false;
+  q.rect = fwClamp(r.q, false); f.rect = fwClamp(r.f, false);
+  fwApply(q, anim); fwApply(f, anim);
+  fwFitText();
+  if (!$("ansCard").hidden) fwPlaceAnswer(anim);
+}
+function fwEmpty() {
+  const { W, H } = fwSize(), G = FW_GAP, obs = [fwShown(FW.wins.q), fwShown(FW.wins.f)];
+  const cuts = (max, vals) => vals.filter((v) => v >= G && v <= max - G).sort((a, b) => a - b);
+  const xs = cuts(W, [G, W - G, ...obs.flatMap((o) => [o.x - G, o.x + o.w + G])]);
+  const ys = cuts(H, [G, H - G, ...obs.flatMap((o) => [o.y - G, o.y + o.h + G])]);
+  const under = Math.max(...obs.map((o) => o.y + o.h));
+  let best = null, area = 0;
+  for (const x1 of xs) for (const x2 of xs) for (const y1 of ys) for (const y2 of ys) {
+    if (x2 <= x1 || y2 <= y1 || (x2 - x1) * (y2 - y1) <= area) continue;
+    if (obs.some((o) => x1 < o.x + o.w + G && x2 > o.x - G && y1 < o.y + o.h + G && y2 > o.y - G)) continue;
+    area = (x2 - x1) * (y2 - y1);
+    best = { x: x1, y: y1, w: x2 - x1, h: y2 - y1, below: y1 >= under };
+  }
+  return best;
+}
+function fwPlaceAnswer(anim) {
+  const { W, H } = fwSize(), a = FW.wins.a, e = fwEmpty();
+  if (!W || !H) return;
+  let r;
+  if (e && e.w >= 320 && e.h >= 200) {
+    const w = Math.min(e.w, 720);
+    r = { x: e.below ? e.x + e.w - w : e.x, y: e.y, w, h: e.h };
+  } else {
+    const w = Math.min(560, W - 32), h = Math.round(0.45 * H);
+    r = { x: W - FW_GAP - w, y: H - FW_GAP - h, w, h };
+  }
+  a.big = false;
+  a.rect = fwClamp(r, false);
+  fwApply(a, anim); fwFront(a); fwFitAnswer();
+}
+function fwFit(body, box, hi) {
+  if (!body.clientHeight || !body.clientWidth) return;
+  const fits = (fs) => { box.style.fontSize = fs + "px"; return body.scrollHeight <= body.clientHeight && body.scrollWidth <= body.clientWidth + 2; };
+  body.style.overflow = "hidden";
+  let lo = 13, best = 12;
+  if (fits(12)) while (lo <= hi) { const mid = (lo + hi) >> 1; if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+  box.style.fontSize = best + "px";
+  body.style.overflow = "";
+}
+function fwFitText() { if (FW.on) fwFit(FW.wins.q.body, $("qText"), 34); }
+function fwFitAnswer() {
+  const b = $("ansScroll");
+  if (!FW.on || $("ansCard").hidden) return;
+  const rows = Math.ceil($("ansFigs").childElementCount / Math.max(1, Math.floor((b.clientWidth - 24) / 252))) || 1;
+  b.style.setProperty("--figmax", Math.max(60, Math.round(0.7 * b.clientHeight / rows) - 18) + "px");
+  fwFit(b, b, 30);
+}
+function fwTextChanged() {
+  cancelAnimationFrame(FW.qRaf);
+  FW.qRaf = requestAnimationFrame(() => { if (!FW.on) return; if (FW.moved) fwFitText(); else fwLayout(FW.layout, false); });
+}
+function fwAnswerChanged() { cancelAnimationFrame(FW.aRaf); FW.aRaf = requestAnimationFrame(fwFitAnswer); }
+function fwBoardChanged() {
+  const { W, H } = fwSize();
+  if (!FW.on || !W || !H) return;
+  if (!FW.moved) { fwLayout(FW.layout, false); return; }
+  for (const w of FW.order) { w.rect = fwClamp(w.rect, w.col); fwApply(w, false); }
+  fwFitText(); fwFitAnswer();
+}
+function fwResize(r, dir, dx, dy, col) {
+  const { W, H } = fwSize(), R = r.x + r.w, B = r.y + r.h;
+  let { x, y, w, h } = r;
+  if (dir.includes("e")) w = Math.min(Math.max(w + dx, FW_MINW), Math.max(FW_MINW, W - x));
+  if (dir.includes("w")) { x = Math.min(Math.max(x + dx, 0), R - FW_MINW); w = R - x; }
+  if (!col && dir.includes("s")) h = Math.min(Math.max(h + dy, FW_MINH), Math.max(FW_MINH, H - y));
+  if (!col && dir.includes("n")) { y = Math.min(Math.max(y + dy, 0), B - FW_MINH); h = B - y; }
+  return { x, y, w, h };
+}
+function fwDrag(el, w, dir) {
+  let d = null;
+  el.addEventListener("pointerdown", (e) => {
+    if (!FW.on || e.target.closest("button, a") || (e.pointerType === "mouse" && e.button) || (dir && w.big)) return;
+    if (dir) e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, r: { ...w.rect }, far: false };
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!FW.on || !d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.far) {
+      if (Math.hypot(dx, dy) < 3) return;
+      d.far = true;
+      if (!w.big) document.body.classList.add("fwdrag");
+    }
+    if (w.big) return;
+    w.rect = dir ? fwResize(d.r, dir, dx, dy, w.col) : fwClamp({ ...d.r, x: d.r.x + dx, y: d.r.y + dy }, w.col);
+    fwApply(w, false); fwManual();
+  });
+  const end = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const far = d.far; d = null;
+    document.body.classList.remove("fwdrag");
+    if (!FW.on || dir || far || e.type !== "pointerup") return;
+    const now = performance.now();
+    if (now - w.tap > 350) { w.tap = now; return; }
+    w.tap = 0; w.big = !w.big;
+    fwManual(); fwFront(w); fwApply(w, true);
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+function fwInit() {
+  const base = () => ({ rect: { x: 0, y: 0, w: 400, h: 200 }, col: false, big: false, tap: 0, timer: 0 });
+  const make = (id, title) => {
+    const el = document.createElement("section"), head = document.createElement("header"), t = document.createElement("span"), btn = document.createElement("button"), body = document.createElement("div");
+    el.className = "fwin"; el.id = id; el.setAttribute("aria-label", title);
+    head.className = "fwh"; t.className = "t"; t.textContent = title; btn.type = "button"; body.className = "fwb";
+    head.append(t, btn); el.append(head, body); fwBoard.append(el);
+    const w = { ...base(), el, head, body, btn };
+    btn.onclick = () => { w.col = !w.col; fwManual(); fwApply(w, true); };
+    return w;
+  };
+  const q = make("winQ", "Question"), f = make("winF", "Figure"), card = $("ansCard");
+  const a = { ...base(), el: card, head: card.querySelector(".head"), body: $("ansScroll"), btn: null };
+  FW.wins = { q, f, a };
+  for (const w of [q, f, a]) {
+    w.el.addEventListener("pointerdown", () => { if (FW.on) fwFront(w); }, true);
+    fwDrag(w.head, w, "");
+    for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
+      const h = document.createElement("div"); h.className = "fwhd h-" + dir;
+      w.el.append(h); fwDrag(h, w, dir);
+    }
+    fwFront(w);
+  }
+  new ResizeObserver(fwBoardChanged).observe(fwBoard);
+  new ResizeObserver(fwFitText).observe(q.body);
+  new ResizeObserver(fwFitAnswer).observe(a.body);
+  new MutationObserver(fwTextChanged).observe($("qText"), { childList: true, subtree: true, characterData: true });
+  new MutationObserver(fwAnswerChanged).observe(a.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+  a.body.addEventListener("load", fwAnswerChanged, true);
+  $("qFigImg").addEventListener("load", () => {
+    const im = $("qFigImg"), ar = im.naturalWidth / im.naturalHeight;
+    if (!FW.on || !Number.isFinite(ar) || ar <= 0 || Math.abs(ar / FW.ar - 1) < 0.005) return;
+    FW.ar = ar;
+    if (!FW.moved) fwLayout(FW.layout, false);
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => { fwTextChanged(); fwAnswerChanged(); });
+}
+function fwSwitch(on) {
+  if (on && !FW.wins) fwInit();
+  FW.on = on; FW.key = ""; FW.moved = FW.dirty = false;
+  $("teachView").classList.toggle("float", on);
+  if (on) {
+    FW.wins.q.body.append($("partBar"), $("qText"));
+    FW.wins.f.body.append($("qFig"));
+    FW.order.forEach((w, i) => { w.el.style.zIndex = i + 1; });
+  } else {
+    const a = FW.wins.a;
+    document.querySelector("#teachView .question").append($("partBar"), $("qText"), $("qFig"));
+    clearTimeout(a.timer); a.big = false;
+    a.el.classList.remove("fwanim", "fwbig", "fwcol");
+    for (const el of [a.el, a.body, $("qText")]) el.removeAttribute("style");
+  }
+  fwButtons();
+}
+function paintFloat() {
+  const r = cur(), o = S.orig;
+  const on = !!(r && o && o.book === "NDM" && FLOAT_CH.includes(`${o.volume}-${o.chapter}`) && !$("qFig").hidden);
+  if (on !== FW.on) fwSwitch(on);
+  if (!on) return;
+  const pv = partView(r), key = [o.id, S.vi, !!(S.tr && raw().tr), pv.split, pv.split ? pv.i : 0].join("|");
+  if (key === FW.key) return;
+  const vb = /viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(r.figure_svg), ar = vb ? vb[1] / vb[2] : 0;
+  FW.key = key; FW.dirty = false; FW.ar = Number.isFinite(ar) && ar > 0 ? ar : 1.5;
+  fwLayout("read", false);
+}
+$("fwHome").onclick = $("fwRead").onclick = () => { FW.dirty = false; fwLayout("read", true); };
+$("fwThink").onclick = () => fwLayout("think", true);
 $("solBtn").onclick = () => {
   const h = !$("solBody").hidden; $("solBody").hidden = h; $("solBtn").textContent = h ? "Show solution" : "Hide solution";
-  $("ansCard").scrollTop = 0;
+  $("ansCard").scrollTop = $("ansScroll").scrollTop = 0;
 };
 $("ansClose").onclick = () => { S.answer = false; paintAnswer(); };
 // ask Claude to draw what the answer needs (a histogram, graph, number line, …) and keep it with the question
@@ -1337,12 +1659,12 @@ Also add the key "topic" with exactly one of ${TOPICS.map((t) => '"' + t + '"').
 function nonLoc(d) {
   const f = B.f, q = f.q.trim().toLowerCase();
   return (!f.type || d.type === f.type) && (!f.cat || d.category === f.cat) && (!f.diff || d.difficulty === f.diff) &&
-    (!q || qName(d).toLowerCase().includes(q) || String(d.number || "").toLowerCase().includes(q) || (d.question || []).join(" ").toLowerCase().includes(q) || String(d.section || "").startsWith(q));
+    (!q || qName(d).toLowerCase().includes(q) || String(d.number || "").toLowerCase().includes(q) || (d.question || []).join(" ").toLowerCase().includes(q) || String(d.section || "").startsWith(q) || String(d.speaker || "").toLowerCase().includes(q));
 }
 function matches(d) {
   const f = B.f;
   return nonLoc(d) && (!f.root || f.root === rootOf(d)) && (!f.topic || d.topic === f.topic) &&
-    (!f.vol || d.volume === f.vol) && (!f.chap || String(d.chapter) === f.chap) && (!f.sec || d.section === f.sec);
+    (!f.vol || d.volume === f.vol) && (!f.half || halfOf(d.volume, d.chapter) === f.half) && (!f.chap || String(d.chapter) === f.chap) && (!f.sec || d.section === f.sec);
 }
 const stuVar = {};
 let selWant = null;
@@ -1373,7 +1695,7 @@ function applyFilters(keepId) {
   if (i < 0) i = B.list.length ? 0 : -1;
   showIndex(i);
 }
-function readFilters() { B.f = { ...B.f, book: "", type: $("fType").value, cat: $("fCat").value, diff: $("fDiff").value, q: $("fSearch").value }; }
+function readFilters() { B.f = { ...B.f, book: "", type: $("fType").value, cat: "", diff: $("fDiff").value, q: $("fSearch").value }; }
 function initBankUI() {
   fill($("fType"), TYPES, "All"); fill($("fCat"), CATS, "All"); fill($("fDiff"), DIFFS, "All");
   initFilterValues(); readFilters();
@@ -1423,9 +1745,9 @@ $("tagBtn").onclick = () => {
   $("edCom").value = (o.comment || []).join("\n"); $("edKS").value = (o.keySteps || []).join("\n"); $("edIm").value = (o.imagination || []).join("\n"); $("edMa").value = (o.mantra || []).join("\n");
   $("edQ").value = (t.question || []).join("\n"); $("edA").value = (t.answer || []).join("\n"); $("edS").value = (t.solution || []).join("\n");
   $("edFigWrap").hidden = $("edRedraw").hidden = !t.figure_svg; $("edFig").checked = true; edFigNew = null; paintEdFig(t.figure_svg);
-  $("edSolver").checked = !!o.solver; $("edLab").value = o.expLink || "";
+  $("edSolver").checked = !!o.solver; $("edLab").value = o.expLink || ""; $("edSpk").value = o.speaker || "";
   $("tagDel").textContent = "Delete question"; $("tagDel").dataset.armed = ""; $("tagDel").hidden = edCtx.locked; $("tagStatus").className = "status";
-  $("tagStatus").textContent = edCtx.locked ? "Book, volume, chapter, section, scenario, competency, level and number are shared by every version of the question, so they can only be changed on the Original. Everything else can be edited here." : "";
+  $("tagStatus").textContent = edCtx.locked ? "Book, volume, chapter, section, scenario, level and number are shared by every version of the question, so they can only be changed on the Original. Everything else can be edited here." : "";
   $("tagModal").hidden = false; editPreview(); $("edQ").focus();
 };
 $("tagCancel").onclick = () => { $("tagModal").hidden = true; };
@@ -1487,7 +1809,7 @@ let pendingEdit = null, edCtx = null;
 function edBuild(rec) {
   const c = edCtx;
   if (!c || !c.locked) return { doc: rec, apply() {} };
-  const SH = ["comment", "keySteps", "imagination", "mantra", "solver", "expLink"], shared = {}, own = {};
+  const SH = ["comment", "keySteps", "imagination", "mantra", "solver", "expLink", "speaker"], shared = {}, own = {};
   for (const k in rec) (SH.includes(k) ? shared : own)[k] = rec[k];
   const nt = { ...c.t, ...own };
   const o = S.orig;
@@ -1504,7 +1826,7 @@ $("tagSave").onclick = async () => {
   const question = toLines($("edQ").value);
   if (!question.length) { $("tagStatus").className = "status err"; $("tagStatus").textContent = "The question can't be empty."; return; }
   if (!edCtx.locked && !midOk("ed")) return;
-  const rec = { ...(edCtx.locked ? {} : readTags("ed")), comment: toLines($("edCom").value), keySteps: toLines($("edKS").value), imagination: toLines($("edIm").value), mantra: toLines($("edMa").value), solver: $("edSolver").checked, expLink: labUrl($("edLab").value), question, answer: toLines($("edA").value), solution: toLines($("edS").value), figure_svg: $("edFig").checked ? (edFigNew || t.figure_svg || "") : "" };
+  const rec = { ...(edCtx.locked ? {} : readTags("ed")), comment: toLines($("edCom").value), keySteps: toLines($("edKS").value), imagination: toLines($("edIm").value), mantra: toLines($("edMa").value), solver: $("edSolver").checked, speaker: $("edSpk").value.trim(), expLink: labUrl($("edLab").value), question, answer: toLines($("edA").value), solution: toLines($("edS").value), figure_svg: $("edFig").checked ? (edFigNew || t.figure_svg || "") : "" };
   // only a change to the wording of the question (or its diagram) can make the answer and solution wrong; tags and typos in the answer cannot be judged here
   const same = (a, b) => JSON.stringify((a || []).map((x) => String(x).trim())) === JSON.stringify((b || []).map((x) => String(x).trim()));
   // a diagram only redrawn in a new style (same content) does not call the answer into question
@@ -2084,11 +2406,11 @@ Students see the new version one or two minutes after that.`;
   upd();
 })();
 
-// Filter fold: shows how many of Scenario / Competency / Level are set, and opens itself when one is
+// Filter fold: shows how many of Scenario / Level are set, and opens itself when one is
 (function () {
   const fold = document.getElementById("filterFold"), cnt = document.getElementById("fCount");
   if (!fold || !cnt) return;
-  const ids = ["fType", "fCat", "fDiff"];
+  const ids = ["fType", "fDiff"];
   let seen = false;
   const upd = () => {
     const n = ids.filter((id) => { const e = document.getElementById(id); return e && e.value; }).length;
