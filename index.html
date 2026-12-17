@@ -349,6 +349,7 @@ body.fwdrag { user-select: none; -webkit-user-select: none; }
 .fwh .t { flex: 1; font-weight: 500; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fwh button { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; padding: 0; }
 .fwh button:hover { background: var(--orig-soft); color: var(--chalk); }
+@media (hover: hover) { .fwh button { opacity: 0; transition: opacity .15s; } .fwin:hover .fwh button, .fwh button:focus-visible { opacity: 1; } }
 .fwh, #teachView.float #ansCard .head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fwbig .fwh, #teachView.float #ansCard.fwbig .head { cursor: default; }
 .fwb { flex: 1 1 auto; min-height: 0; box-sizing: border-box; position: relative; overflow: auto; border-radius: 0 0 11px 11px; }
@@ -605,7 +606,7 @@ S.vi = -1; S.answer = false;
 S.part = 0;      // which part is on screen when a long question is split
 S.split = null;  // null = decide by length, true/false = the teacher's choice
 const MAXV = 3;
-const FLOAT_CH = ["2-1"];
+const FLOAT_CH = ["2-1", "2-2", "2-13"];
 // S.vi: -1 = Original, 0..2 = Variant 1..3, MOD0.. = Modified 1..3 (a bigger change the teacher described).
 // S.tr: show the stored translation (record.tr) of the question on screen, when it has one.
 const MAXM = 3, MOD0 = 10;
@@ -1193,7 +1194,7 @@ function fwApply(w, anim) {
   const r = fwShown(w), st = w.el.style;
   clearTimeout(w.timer);
   w.el.classList.toggle("fwanim", anim);
-  if (anim) w.timer = setTimeout(() => w.el.classList.remove("fwanim"), 320);
+  if (anim) w.timer = setTimeout(() => { w.el.classList.remove("fwanim"); fwFitText(); fwFitAnswer(); }, 320);
   st.left = Math.round(r.x) + "px"; st.top = Math.round(r.y) + "px";
   st.width = Math.round(r.w) + "px"; st.height = Math.round(r.h) + "px";
   w.el.classList.toggle("fwcol", w.col); w.el.classList.toggle("fwbig", w.big);
@@ -1261,7 +1262,7 @@ function fwEmpty() {
   const under = Math.max(...obs.map((o) => o.y + o.h));
   let best = null, area = 0;
   for (const x1 of xs) for (const x2 of xs) for (const y1 of ys) for (const y2 of ys) {
-    if (x2 <= x1 || y2 <= y1 || (x2 - x1) * (y2 - y1) <= area) continue;
+    if (x2 - x1 < 260 || y2 - y1 < 200 || (x2 - x1) * (y2 - y1) <= area) continue;
     if (obs.some((o) => x1 < o.x + o.w + G && x2 > o.x - G && y1 < o.y + o.h + G && y2 > o.y - G)) continue;
     area = (x2 - x1) * (y2 - y1);
     best = { x: x1, y: y1, w: x2 - x1, h: y2 - y1, below: y1 >= under };
@@ -1272,7 +1273,7 @@ function fwPlaceAnswer(anim) {
   const { W, H } = fwSize(), a = FW.wins.a, e = fwEmpty();
   if (!W || !H) return;
   let r;
-  if (e && e.w >= 320 && e.h >= 200) {
+  if (e) {
     const w = Math.min(e.w, 720);
     r = { x: e.below ? e.x + e.w - w : e.x, y: e.y, w, h: e.h };
   } else {
@@ -1359,7 +1360,7 @@ function fwInit() {
   const make = (id, title) => {
     const el = document.createElement("section"), head = document.createElement("header"), t = document.createElement("span"), btn = document.createElement("button"), body = document.createElement("div");
     el.className = "fwin"; el.id = id; el.setAttribute("aria-label", title);
-    head.className = "fwh"; t.className = "t"; t.textContent = title; btn.type = "button"; body.className = "fwb";
+    head.className = "fwh"; t.className = "t"; btn.type = "button"; body.className = "fwb";
     head.append(t, btn); el.append(head, body); fwBoard.append(el);
     const w = { ...base(), el, head, body, btn };
     btn.onclick = () => { w.col = !w.col; fwManual(); fwApply(w, true); };
