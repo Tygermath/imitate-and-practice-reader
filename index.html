@@ -112,6 +112,8 @@ mjx-assistive-mml { position: absolute !important; clip: rect(1px, 1px, 1px, 1px
 body.focus .side, body.focus #editBar, body.focus #dock, body.focus #sideBtn, body.focus #tagChips, body.focus #vTabs, body.focus #focusBtn { display: none !important; }
 body.focus #topRow { padding-block: 4px; padding-right: 100px; }
 .chip.spk { font-size: 19px; font-weight: 700; padding: 2px 12px; color: var(--chalk); border-color: var(--chalk); flex: none; }
+#varChip { flex: none; white-space: nowrap; cursor: default; }
+body:not(.focus) #varChip, body.focus #varChip:not([hidden]) ~ #spkChip { display: none !important; }
 #focusExit { position: fixed; top: 4px; right: 12px; z-index: 30; opacity: .55; }
 #focusExit:hover, #focusExit:focus-visible { opacity: 1; }
 /* with the solution open, the card takes the whole blank area under the question */
@@ -358,6 +360,8 @@ body.fwdrag { user-select: none; -webkit-user-select: none; }
 .fwcol .fwh { border-bottom-color: transparent; border-radius: 11px; }
 .fwcol .fwb { display: none; }
 #winQ .partbar { margin: 0 0 8px; }
+#topRow .partbar { flex: none; margin: 0; gap: 6px; }
+#topRow .partbar .ghost { padding: 4px 10px; }
 #winQ .qtext { display: flow-root; }
 #winF .qfig { position: absolute; inset: 0; box-sizing: border-box; max-width: none; border: 0; border-radius: 0; }
 #winF .qfig img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
@@ -381,7 +385,7 @@ body.fwdrag { user-select: none; -webkit-user-select: none; }
 .fwhd.h-nw { top: -5px; left: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
 .fwhd.h-se { bottom: -5px; right: -5px; width: 16px; height: 16px; cursor: nwse-resize; }
 #winG { --accent: #2a8fa8; }
-#teachView #winG[hidden], #teachView #winC[hidden] { display: none; }
+#teachView #winG[hidden], #teachView #winC[hidden], #teachView #winF[hidden] { display: none; }
 #teachView.float .board:has(#u2Card:not([hidden]), #comCard:not([hidden])) :is(#winG, #winC) { z-index: 101 !important; }
 #winG .fwb { overflow: hidden; background: #fff; }
 #winG canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -390,37 +394,78 @@ body.fwdrag { user-select: none; -webkit-user-select: none; }
 #winG .gpt button, .fwin .gpx { width: 28px; height: 28px; opacity: 1; color: var(--ink); }
 #winG .gpt button[aria-pressed="true"] { background: var(--orig-soft); box-shadow: inset 0 0 0 2px var(--chalk); }
 #winG .gpt i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #fff; }
+#winG canvas:focus { outline: none; }
+#winG .gpl { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; font: 17px "Times New Roman", Times, serif; }
+#winG .gpl span { position: absolute; white-space: nowrap; line-height: 1; }
+#winG .gpl svg g { stroke: #fff; stroke-width: 160px; stroke-linejoin: round; paint-order: stroke fill; }
+#winG .gpm { z-index: 5; min-width: 180px; max-height: calc(100% - 8px); overflow: auto; box-sizing: border-box; }
+#winG .gpm .gph { padding: 5px 10px 7px; margin-bottom: 2px; border-bottom: 1px solid var(--line); font: 17px "Times New Roman", Times, serif; color: var(--ink); white-space: nowrap; }
+#winG .gpm .gps { padding: 6px 10px 1px; font-size: 12px; font-weight: 600; color: var(--muted); }
+#winG .gpm [role^="menuitem"]::before { content: ""; display: inline-block; width: 1.4em; }
+#winG .gpm [role="menuitemcheckbox"][aria-checked="true"]::before { content: "\2713"; }
+#winG .gpm [role="menuitemradio"][aria-checked="true"]::before { content: "\25CF"; }
+#winG .gpm form { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 4px; }
+#winG .gpm input { flex: 1; width: 0; min-width: 90px; font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+#winG .gpm form button { width: 34px; padding: 5px 0; text-align: center; background: var(--orig-soft); color: var(--chalk); }
+#winG .gpm .gpc { display: flex; gap: 6px; padding: 3px 10px 5px; }
+#winG .gpm .gpc button { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; padding: 0; border-radius: 6px; }
+#winG .gpm .gpc button::before { display: none; }
+#winG .gpm .gpc button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--chalk); background: var(--orig-soft); }
+#winG .gpm .gpc i { width: 16px; height: 16px; border-radius: 50%; }
+#winG .gpm .gpc b { display: block; background: var(--ink); }
+#winG .gpm .gpe { flex-basis: 100%; padding: 0 4px; font-size: 12px; color: #c62828; }
 #toolsWrap[hidden] { display: none; }
 #toolsMenu button::before { content: ""; display: inline-block; width: 1.5em; }
 #toolsMenu button[aria-checked="true"]::before { content: "✓"; }
 #winC { --accent: #7a5ea8; }
 #winC:not(.fwcol) .fwb { display: flex; flex-direction: column; }
-#winC .fwb button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.kcl { flex: 1 0 96px; overflow: auto; }
-.kcr { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; align-items: center; gap: 0 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); }
-.kcr.on { background: var(--orig-soft); }
-.kcn { font-size: 12px; color: var(--muted); text-align: right; }
-.kce { order: 1; scrollbar-width: thin; min-height: 34px; padding: 2px 4px; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 20px; text-align: left; overflow-x: auto; overflow-y: hidden; }
-.kce:hover { background: var(--orig-soft); }
-.kcv { order: 2; padding: 2px 4px; scrollbar-width: none; font-size: 20px; text-align: right; overflow-x: auto; overflow-y: hidden; }
-.kcb { order: 3; display: flex; gap: 4px; }
-.kcb button { min-width: 32px; height: 30px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); font-size: 14px; }
-.kcb button:hover { border-color: var(--chalk); color: var(--chalk); }
-.kci { flex: none; padding: 6px 8px 0; border-top: 1px solid var(--line); }
-.kci input { width: 100%; box-sizing: border-box; padding: 5px 10px; border: 2px solid var(--chalk); border-radius: 8px; background: var(--paper); color: var(--ink); font: 22px var(--font-q); }
-.kco { height: 22px; padding: 0 4px; color: var(--muted); font-size: 17px; line-height: 22px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#winC .fwb :is(button, .kce, .kcv) { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kcd { flex: 1 0 96px; overflow: auto; }
+.kcl { position: relative; }
+.kcr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%) auto; align-items: center; gap: 0 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); }
+.kce, .kcv { min-height: 34px; padding: 2px 6px; border-radius: 6px; scrollbar-width: none; font-size: 20px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; cursor: pointer; }
+.kce { color: var(--ink); text-align: left; }
+.kcv { text-align: right; }
+.kce:hover, .kcv:hover { background: var(--orig-soft); }
+.kce.sel, .kcv.sel { background: var(--chalk); color: var(--chalk-ink); }
+.kcx { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--muted); font-size: 14px; }
+.kcx:hover { border-color: var(--danger); color: var(--danger); }
+.kcr:not(.on) .kcx { display: none; }
+.kci { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-top: 1px solid var(--line); }
+.kci input { flex: 1; min-width: 0; padding: 2px 6px; border: 0; outline: 0; background: none; color: var(--ink); font: 22px var(--font-q); }
+.kci.away input { caret-color: transparent; }
+.kci math-field { flex: 1; min-width: 0; padding: 2px 6px; border: 0; border-radius: 0; outline: 0; background: none; color: var(--ink); font-size: 22px; --caret-color: var(--ink); }
+.kci math-field:is(:focus, :focus-within) { outline: 0; }
+.kci math-field::part(virtual-keyboard-toggle), .kci math-field::part(menu-toggle) { display: none; }
+.kci.away math-field { --caret-color: transparent; }
+.kco { flex: 0 1 auto; max-width: 50%; padding: 0 4px; color: var(--muted); font-size: 17px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kcb { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 8px 2px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.kcb .kcp { padding: 1px 2px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: context-menu; }
+@media (hover: hover) { .kcb .kcp:hover { color: var(--ink); text-decoration: underline dotted; text-underline-offset: 3px; } }
+.kcb .kcp[aria-expanded="true"] { color: var(--ink); }
+.kcn { z-index: 6; min-width: 190px; max-height: calc(100% - 8px); overflow: auto; box-sizing: border-box; }
+.kcn > [role="menuitemradio"]::before { content: ""; display: inline-block; width: 1.4em; }
+.kcn > [role="menuitemradio"][aria-checked="true"]::before { content: "\25CF"; }
+.kcn .kcnh { padding: 6px 10px 1px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.kcn .kcnr { display: flex; gap: 4px; padding: 2px 4px 2px 10px; }
+.kcn .kcnr button { min-width: 34px; padding: 5px 0; border: 1px solid var(--line); text-align: center; }
+.kcn .kcnr button[aria-checked="true"] { border-color: var(--chalk); background: var(--chalk); color: var(--chalk-ink); }
 .kco.bad { color: var(--danger); font-weight: 700; }
 .kct { flex: none; display: flex; gap: 6px; padding: 0 8px; }
 .kct button { min-width: 64px; height: 34px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font-weight: 700; }
 .kct button[aria-selected="true"] { border-color: var(--chalk); color: var(--chalk); }
-.kck { flex: none; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(36px, 1fr); gap: 5px; padding: 6px 8px; }
+.kck { flex: none; box-sizing: border-box; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(36px, 1fr); gap: 5px; padding: 6px 8px; }
 .kck[hidden] { display: none; }
-.kck button { min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--board); color: var(--ink); font-size: 17px; }
+.kck button { grid-column: span 2; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--board); color: var(--ink); font-size: 17px; }
+.kck svg { display: block; margin: auto; overflow: visible; fill: currentColor; }
+.kck svg text { font-family: inherit; }
+.kck svg .kfd { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 2.2 1.5; }
+.kck svg .kfl { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .kck button:hover { border-color: var(--chalk); color: var(--chalk); }
-.kck button:is([data-k="÷"], [data-k="×"], [data-k="−"], [data-k="+"]) { background: var(--orig-soft); font-size: 20px; }
-.kck button:is([data-k="↵"], [data-k="DEG"], [data-k="Clear all"]) { grid-column: span 2; }
-.kck button[data-k="↵"] { border-color: var(--chalk); background: var(--chalk); color: var(--chalk-ink); font-size: 20px; }
-.kck button[data-k="DEG"] { color: var(--chalk); font-weight: 700; }
+.kck button:is([data-k="÷"], [data-k="×"], [data-k="−"], [data-k="+"]) { font-size: 20px; }
+.kck button:is([data-k="x²"], [data-k="√"], [data-k="×"], [data-k="÷"], [data-k="sin"], [data-k="sin⁻¹"], [data-k="tan"], [data-k="tan⁻¹"], [data-k="log"], [data-k="10ˣ"], [data-k="sec"], [data-k="sec⁻¹"]) { background: var(--orig-soft); }
+.kck button[data-k="csc⁻¹"] { grid-column: 1 / span 2; }
+.kck button:is([data-k="="], [data-k="≈"]) { border-color: var(--chalk); background: var(--chalk); color: var(--chalk-ink); font-size: 22px; font-weight: 700; }
 #syncBar { border: 2px solid #c62828; background: #fdecea; color: #8e1b1b; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
 #syncBar.ok { border-color: #2e7d32; background: #e8f5e9; color: #1b5e20; }
 #syncBar .btn { border-color: #c62828; color: #c62828; padding: 6px 10px; font-size: 14px; }
@@ -463,6 +508,7 @@ body.fwdrag { user-select: none; -webkit-user-select: none; }
   <header class="top" id="topRow">
     <button class="ghost" id="sideBtn" type="button" aria-controls="side" aria-expanded="true">☰ Contents</button>
     <span class="loc" id="locTag"></span>
+    <span class="tab v cur" id="varChip" hidden></span>
     <span class="chip spk" id="spkChip" hidden></span>
     <span class="chips" id="tagChips" style="flex:none"></span>
     <nav class="tabs" id="vTabs" aria-label="Original and variants"></nav>
@@ -648,7 +694,7 @@ S.vi = -1; S.answer = false;
 S.part = 0;      // which part is on screen when a long question is split
 S.split = null;  // null = decide by length, true/false = the teacher's choice
 const MAXV = 3;
-const FLOAT_CH = ["2-1", "2-2", "2-13"];
+const FLOAT_CH = ["2-1", "2-2", "2-13", "1-4"];
 // S.vi: -1 = Original, 0..2 = Variant 1..3, MOD0.. = Modified 1..3 (a bigger change the teacher described).
 // S.tr: show the stored translation (record.tr) of the question on screen, when it has one.
 const MAXM = 3, MOD0 = 10;
@@ -656,7 +702,8 @@ S.mods = []; S.tr = false;
 const raw = () => S.vi < 0 ? S.orig : S.vi >= MOD0 ? S.mods[S.vi - MOD0] : S.variants[S.vi];
 const cur = () => { const r = raw(); return r && r.tr && S.tr ? { ...r, ...r.tr, figure_svg: r.tr.figure_svg || r.figure_svg, figs_checked: true } : r; };
 const extName = (i) => S.mods.length > 1 ? "Extension " + (i + 1) : "Extension";
-const viewName = () => S.vi < 0 ? "ORIGINAL" : S.vi >= MOD0 ? extName(S.vi - MOD0).toUpperCase() : `VARIANT ${S.vi + 1}`;
+const varName = (i) => S.variants.length > 1 ? "Variant " + (i + 1) : "Variant";
+const viewName = () => S.vi < 0 ? "ORIGINAL" : (S.vi >= MOD0 ? extName(S.vi - MOD0) : varName(S.vi)).toUpperCase();
 const isZh = (x) => { const t = ((x && x.question) || []).join(" ").replace(/\$[^$]*\$/g, ""); const c = (t.match(/[一-鿿]/g) || []).length; return c >= 2 && c >= t.replace(/\s/g, "").length * 0.15; };
 
 /* ---------------- textbook contents (New Discovering Mathematics) ---------------- */
@@ -1075,7 +1122,7 @@ function renderTabs() {
     b.onclick = () => { S.vi = vi; render(); }; box.append(b);
   };
   mk(S.orig.example ? "Original (example)" : "Original", -1);
-  S.variants.forEach((_, i) => mk("Variant " + (i + 1), i));
+  S.variants.forEach((_, i) => mk(varName(i), i));
   S.mods.forEach((m, i) => mk(extName(i), MOD0 + i));
 }
 let ansKey = null, afUrls = [];
@@ -1098,9 +1145,10 @@ function paintAnswer() {
   $("ansTitle").textContent = viewName() + (pv.split ? ` · PART ${pv.i + 1} OF ${pv.n}` : "") + " · ANSWER";
   // the figure for the answer is drawn automatically, once per question; the button only appears as a retry after a failure
   if (!figBusy) $("figBtn").hidden = true; // no error buttons: a failed check is simply skipped
-  if (sample && !rv && !figBusy && !(q.answer_figures || []).length && !q.figs_checked) {
+  if (sample && !LOCAL && !rv && !figBusy && !(q.answer_figures || []).length && !q.figs_checked) {
     if (wantsFigure(q)) setTimeout(() => autoFig(q), 0); else q.figs_checked = true; // most questions need no drawing: do not ask Claude
   }
+  if (LOCAL && !rv && canWrite && S.orig && S.orig.id && needsFigs(q)) { const fb = $("figBtn"); fb.hidden = false; fb.disabled = false; fb.textContent = "複製請求：畫答案的圖"; }
   const key = (S.orig && S.orig.id || "x") + ":" + S.vi + ":" + (pv.split ? pv.label : "") + ":" + (pv.answer || []).join("|") + "#" + (pv.solution || []).join("|") + "#" + pv.figs.map((f) => f.svg.length).join(",");
   if (key !== ansKey || card.hidden) {
     ansKey = key;
@@ -1135,6 +1183,7 @@ function render() {
     });
     box.title = items.join(" · ");
     { const sp = $("spkChip"), v = o && o.id ? String(o.speaker || "").trim() : ""; sp.hidden = !v; sp.textContent = v ? "\u{1F3A4} " + v : ""; }
+    { const vc = $("varChip"); vc.hidden = !o || !isVar; vc.textContent = !isVar ? "" : S.vi >= MOD0 ? extName(S.vi - MOD0) : varName(S.vi); }
     const tc = $("tagChips"); tc.textContent = "";
     if (o && o.id) [o.difficulty].filter(Boolean).forEach(t => { const c = document.createElement("span"); c.className = "tagtxt"; c.textContent = t; tc.append(c); });
     { const rt = (o && (o.rating || (o.thumbDown ? "down" : o.thumbUp ? "up" : ""))) || ""; for (const [id, v] of [["rUp", "up"], ["rDown", "down"]]) { const b = $(id); b.classList.toggle("on", rt === v); b.setAttribute("aria-pressed", String(rt === v)); b.disabled = !(o && o.id && db && canWrite); } }
@@ -1145,7 +1194,7 @@ function render() {
   $("bVar").disabled = !o || !sample;
   $("bMod").disabled = !o || !sample;
   { const r = raw(), lb = $("bLang"), zh = !!r && isZh(S.tr && r.tr ? r.tr : r);   // the button names the language you would switch TO
-    lb.textContent = zh ? "English" : "\u4e2d\u6587"; lb.hidden = !r || !(sample || r.tr); }
+    lb.textContent = (LOCAL && r && !r.tr ? "複製請求：" : "") + (zh ? "English" : "\u4e2d\u6587"); lb.hidden = !r || !(sample || r.tr); }
   if (!q) {
     const qt = $("qText"); qt.textContent = "";
     const p = document.createElement("p"); p.className = "empty";
@@ -1194,7 +1243,7 @@ $("partToggle").onclick = () => { const q = cur(); if (!q) return; S.split = !pa
 })();
 // focus mode and the divider: the divider only shows while a card (answer, understanding², comment) is open
 function setFocus(on) {
-  document.body.classList.toggle("focus", on); $("focusExit").hidden = !on;
+  document.body.classList.toggle("focus", on); $("focusExit").hidden = !on; partHome();
   const el = document.documentElement;
   try {
     if (on && !document.fullscreenElement && el.requestFullscreen) Promise.resolve(el.requestFullscreen()).catch(() => {});
@@ -1268,6 +1317,10 @@ function fwTextH(width, fs) {
 function fwRects(name) {
   const { W, H } = fwSize(), G = FW_GAP, read = name === "read";
   const fs = read ? Math.round(Math.min(30, Math.max(18, innerWidth * 0.021))) : 16;
+  if (FW.wins.f.el.hidden) {
+    const wide = W >= FW_WIDE, tw = !wide ? W - 2 * G : read ? Math.round(0.4 * W) : Math.max(260, Math.round(0.3 * W));
+    return { q: { x: G, y: G, w: tw, h: Math.min(fwTextH(tw, fs), wide ? H - 2 * G : Math.max(FW_MINH, Math.floor(0.35 * H))) } };
+  }
   const fig = (x, y, aw, ah) => {
     const w = Math.max(0, Math.min(aw - FW_FIGW, (ah - FW_FIGH) * FW.ar));
     return { x, y, w: w + FW_FIGW, h: w / FW.ar + FW_FIGH };
@@ -1291,20 +1344,20 @@ function fwLayout(name, anim) {
   if (!W || !H) return;
   const { q, f } = FW.wins, r = fwRects(name);
   q.col = f.col = q.big = f.big = false;
-  q.rect = fwClamp(r.q, false); f.rect = fwClamp(r.f, false);
-  fwApply(q, anim); fwApply(f, anim);
+  q.rect = fwClamp(r.q, false); fwApply(q, anim);
+  if (r.f) { f.rect = fwClamp(r.f, false); fwApply(f, anim); }
   fwFitText();
   if (!$("ansCard").hidden) fwPlaceAnswer(anim);
 }
-function fwEmpty(more = []) {
-  const { W, H } = fwSize(), G = FW_GAP, obs = [fwShown(FW.wins.q), fwShown(FW.wins.f), ...more];
+function fwEmpty(more = [], minW = 260, minH = 200) {
+  const { W, H } = fwSize(), G = FW_GAP, obs = [...[FW.wins.q, FW.wins.f].filter((w) => !w.el.hidden).map(fwShown), ...more];
   const cuts = (max, vals) => vals.filter((v) => v >= G && v <= max - G).sort((a, b) => a - b);
   const xs = cuts(W, [G, W - G, ...obs.flatMap((o) => [o.x - G, o.x + o.w + G])]);
   const ys = cuts(H, [G, H - G, ...obs.flatMap((o) => [o.y - G, o.y + o.h + G])]);
   const under = Math.max(...obs.map((o) => o.y + o.h));
   let best = null, area = 0;
   for (const x1 of xs) for (const x2 of xs) for (const y1 of ys) for (const y2 of ys) {
-    if (x2 - x1 < 260 || y2 - y1 < 200 || (x2 - x1) * (y2 - y1) <= area) continue;
+    if (x2 - x1 < minW || y2 - y1 < minH || (x2 - x1) * (y2 - y1) <= area) continue;
     if (obs.some((o) => x1 < o.x + o.w + G && x2 > o.x - G && y1 < o.y + o.h + G && y2 > o.y - G)) continue;
     area = (x2 - x1) * (y2 - y1);
     best = { x: x1, y: y1, w: x2 - x1, h: y2 - y1, below: y1 >= under };
@@ -1312,7 +1365,7 @@ function fwEmpty(more = []) {
   return best;
 }
 function fwPlaceAnswer(anim) {
-  const { W, H } = fwSize(), a = FW.wins.a, e = fwEmpty();
+  const { W, H } = fwSize(), a = FW.wins.a, e = fwEmpty([GP, KC].filter((t) => t.open && t.win && !t.win.el.hidden).map((t) => fwShown(t.win)));
   if (!W || !H) return;
   let r;
   if (e) {
@@ -1352,7 +1405,7 @@ function fwBoardChanged() {
   const { W, H } = fwSize();
   if (!FW.on || !W || !H) return;
   if (!FW.moved) { fwLayout(FW.layout, false); return; }
-  for (const w of FW.order) { w.rect = fwClamp(w.rect, w.col, w.minw); fwApply(w, false); }
+  for (const w of FW.order) if (!w.el.hidden) { w.rect = fwClamp(w.rect, w.col, w.minw); fwApply(w, false); }
   fwFitText(); fwFitAnswer();
 }
 function fwResize(r, dir, dx, dy, col, minw = FW_MINW) {
@@ -1450,29 +1503,41 @@ function fwSwitch(on) {
     a.el.classList.remove("fwanim", "fwbig", "fwcol");
     for (const el of [a.el, a.body, $("qText")]) el.removeAttribute("style");
   }
-  fwButtons();
+  partHome(); fwButtons();
+}
+function partHome() {
+  const bar = $("partBar"), top = $("topRow");
+  if (document.body.classList.contains("focus")) { if (bar.parentNode !== top) top.insertBefore(bar, top.querySelector(".spacer")); }
+  else if (FW.on) FW.wins.q.body.prepend(bar);
+  else document.querySelector("#teachView .question").prepend(bar);
 }
 function paintFloat() {
-  const r = cur(), o = S.orig;
-  const on = !!(r && o && o.book === "NDM" && FLOAT_CH.includes(`${o.volume}-${o.chapter}`) && !$("qFig").hidden);
+  const r = cur(), o = S.orig, fig = !$("qFig").hidden;
+  const ch = !!(r && o && o.book === "NDM" && FLOAT_CH.includes(`${o.volume}-${o.chapter}`) && fig);
+  const on = ch || !!(r && (KC.open || GP.open));
   if (on !== FW.on) fwSwitch(on);
   if (!on) return;
-  const pv = partView(r), key = [o.id, S.vi, !!(S.tr && raw().tr), pv.split, pv.split ? pv.i : 0].join("|");
+  FW.wins.f.el.hidden = !fig;
+  const pv = partView(r), key = [o && o.id, S.vi, !!(S.tr && raw().tr), pv.split, pv.split ? pv.i : 0, fig, ch].join("|");
   if (key === FW.key) return;
   const vb = /viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(r.figure_svg), ar = vb ? vb[1] / vb[2] : 0;
   FW.key = key; FW.dirty = false; FW.ar = Number.isFinite(ar) && ar > 0 ? ar : 1.5;
   fwLayout("read", false);
 }
-$("fwHome").onclick = $("fwRead").onclick = () => { FW.dirty = false; fwLayout("read", true); };
-$("fwThink").onclick = () => fwLayout("think", true);
-const GP = { open: false, key: "", win: null, cv: null, ctx: null, tool: "pen", color: "#d62828", ink: [], undo: [], stroke: null, ptr: new Map(), type: "", mode: "", range: null, fit: true, cx: 0, cy: 0, s: 30, min: 4, raf: 0 };
+$("fwHome").onclick = $("fwRead").onclick = () => { FW.dirty = false; fwLayout("read", true); gpRefit(); kcRefit(); };
+$("fwThink").onclick = () => { fwLayout("think", true); gpRefit(); kcRefit(); };
+const GP = { open: false, key: "", win: null, cv: null, ctx: null, tool: "pen", color: "#d62828", ink: [], undo: [], stroke: null, drag: null, ptr: new Map(), type: "", mode: "", range: null, fit: true, cx: 0, cy: 0, s: 30, min: 4, raf: 0, sel: 0, uid: 0, menu: null, mid: 0, mp: [0, 0], lp: null, con: null };
 const GP_RANGE = /([-−]?\s*\d+(?:\.\d+)?)\s*(?:\\leqslant|\\leq|\\le|≤)\s*[a-xzA-Z]\s*(?:\\leqslant|\\leq|\\le|≤)\s*([-−]?\s*\d+(?:\.\d+)?)/;
 const gpIcon = (d) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const GP_TOOLS = [
   ["#111", "Black pen"], ["#d62828", "Red pen"], ["#1c64c9", "Blue pen"],
+  ["select", "Select", gpIcon("M5 3l6.5 17 2.4-7.1L21 10.5zM14 14l5.5 5.5")],
   ["dot", "Point (snaps to the grid)", gpIcon("M12 12h.01M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10")],
-  ["line", "Straight line (ends snap to the grid)", gpIcon("M5 19 19 5M5 19h.01M19 5h.01")],
+  ["seg", "Segment through two points", gpIcon("M3 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6.5 17.5l11-11")],
+  ["ray", "Ray from the first point through the second", gpIcon("M3 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6.5 17.5 20 4M13 4h7v7")],
+  ["line", "Line through two points", gpIcon("M4 20 20 4M4 15v5h5M15 4h5v5M7.5 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M13.5 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0")],
   ["erase", "Eraser", gpIcon("M8 20 3 15a1.5 1.5 0 0 1 0-2L13 3a1.5 1.5 0 0 1 2 0l6 6a1.5 1.5 0 0 1 0 2l-9 9zM21 20H8M8 8l8 8")],
+  ["shift", "Move a point or line", gpIcon("M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3")],
   ["move", "Move", gpIcon("M8 13V5.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.2 14.5a1.5 1.5 0 0 1 2.5-1.6L8 14.5")],
   ["clear", "Clear", gpIcon("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5")],
   ["out", "Zoom out", "−"], ["in", "Zoom in", "+"], ["home", "Reset view", "⌂"],
@@ -1536,14 +1601,44 @@ function gpDraw() {
   if (xOn && yOn) put("O", lx, ly, align);
   if (xOn) put("x", W - 10, oy > 26 ? oy - 14 : oy + 15, "center", "italic ");
   if (yOn) put("y", ox < W - 24 ? ox + 14 : ox - 14, 10, "center", "italic ");
-  c.lineWidth = 3; c.lineCap = c.lineJoin = "round";
-  for (const { color, points, kind } of GP.ink) {
-    if (kind === "dot") { c.beginPath(); c.arc(X(points[0][0]), Y(points[0][1]), 5, 0, 2 * Math.PI); c.fillStyle = color; c.fill(); continue; }
+  c.lineCap = c.lineJoin = "round";
+  gpNames();
+  const sel = gpObj(GP.sel);
+  if (sel) {
+    const [[x1, y1], [x2, y2] = [x1, y1]] = gpExt(sel);
+    c.globalAlpha = 0.3; c.fillStyle = c.strokeStyle = sel.color; c.beginPath();
+    if (sel.kind === "dot") { c.arc(X(x1), Y(y1), GP_DOT[(sel.w || 2) - 1] + 6, 0, 2 * Math.PI); c.fill(); }
+    else { c.lineWidth = GP_LW[(sel.w || 2) - 1] + 9; c.moveTo(X(x1), Y(y1)); c.lineTo(X(x2) + 0.01, Y(y2)); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  const ink = (o) => {
+    const { color, kind, w = 2 } = o, points = gpExt(o);
+    if (kind === "dot") { c.beginPath(); c.arc(X(points[0][0]), Y(points[0][1]), GP_DOT[w - 1], 0, 2 * Math.PI); c.fillStyle = color; c.fill(); return; }
+    c.lineWidth = kind ? GP_LW[w - 1] : 3;
     c.beginPath(); c.moveTo(X(points[0][0]), Y(points[0][1]));
     for (const [x, y] of points) c.lineTo(X(x) + 0.01, Y(y));
     c.strokeStyle = color; c.stroke();
+  };
+  GP.ink.filter((o) => o.kind !== "dot").forEach(ink);
+  const con = gpCon();
+  if (con && con.m) {
+    c.globalAlpha = 0.6;
+    ink({ color: GP.color, kind: con.k, p: [gpObj(con.a).points[0], con.m] });
+    ink({ color: "#111", kind: "dot", points: [con.m] });
+    c.globalAlpha = 1;
   }
+  GP.ink.filter((o) => o.kind === "dot").forEach(ink);
   c.lineCap = "butt";
+  const L = [], segs = [], dots = [];
+  if (xOn) segs.push([0, oy, W, oy]);
+  if (yOn) segs.push([ox, 0, ox, H]);
+  for (const o of GP.ink) {
+    if (!GP_KIND[o.kind]) continue;
+    const [[x1, y1], [x2, y2] = [x1, y1]] = gpExt(o), a = [X(x1), Y(y1)], b = [X(x2), Y(y2)];
+    if (o.kind === "dot") dots.push(a); else segs.push([...a, ...b]);
+    if (o.show) L.push({ tex: gpTeX(o, o.lab), color: o.color, dot: o.kind === "dot", a, b });
+  }
+  gpLabels(L, segs, dots);
 }
 function gpZoom(f, [px, py], [nx, ny]) {
   const W = GP.cv.clientWidth, H = GP.cv.clientHeight, x = GP.cx + (px - W / 2) / GP.s, y = GP.cy - (py - H / 2) / GP.s;
@@ -1555,14 +1650,214 @@ function gpErase([x0, y0], [x1, y1]) {
   const r = 10 / GP.s, n = Math.max(1, Math.ceil(2 * Math.hypot(x1 - x0, y1 - y0) / r));
   for (let k = 0; k <= n; k++) {
     const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
-    GP.ink = GP.ink.filter(({ points }) => !points.some((b, i) => {
-      const a = points[i ? i - 1 : 0], dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) <= r;
-    }));
+    GP.ink = GP.ink.filter((o) => gpDist(o, [x, y]) > r);
+    gpPrune();
   }
 }
-const GP_INK = ["pen", "dot", "line"], GP_PICK = ["dot", "line", "erase", "move"];
+const GP_DOT = [3.5, 5, 7.5], GP_LW = [2, 3, 5], GP_SIZE = ["Small", "Medium", "Large"], GP_LINES = ["seg", "ray", "line"];
+const GP_INK = ["pen", "dot", "seg", "ray", "line"], GP_PICK = ["select", "dot", "seg", "ray", "line", "erase", "shift", "move"], GP_HOVER = { select: "pointer", shift: "move", seg: "pointer", ray: "pointer", line: "pointer" };
+const gpPts = (o) => GP_LINES.includes(o.kind) ? o.p || [o.a, o.b].map((id) => (gpObj(id) || { points: [[0, 0]] }).points[0]) : o.points;
+const gpPrune = () => { GP.ink = GP.ink.filter((o) => !GP_LINES.includes(o.kind) || (gpObj(o.a) && gpObj(o.b))); };
+const gpCon = () => GP.con && gpObj(GP.con.a) ? GP.con : (GP.con = null);
+function gpExt(o) {
+  const p = gpPts(o), [a, b] = p;
+  if (o.kind !== "ray" && o.kind !== "line") return p;
+  const d = [b[0] - a[0], b[1] - a[1]], hw = (GP.W / 2 + 10) / GP.s, hh = (GP.H / 2 + 10) / GP.s;
+  if (!d[0] && !d[1]) return [a, a];
+  let t0 = o.kind === "ray" ? 0 : -Infinity, t1 = Infinity;
+  for (const [i, lo, hi] of [[0, GP.cx - hw, GP.cx + hw], [1, GP.cy - hh, GP.cy + hh]]) {
+    if (!d[i]) { if (a[i] < lo || a[i] > hi) return [a, a]; continue; }
+    const u = (lo - a[i]) / d[i], v = (hi - a[i]) / d[i];
+    t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
+  }
+  return t0 > t1 ? [a, a] : [t0, t1].map((t) => [a[0] + t * d[0], a[1] + t * d[1]]);
+}
+function gpDist(o, [x, y]) {
+  const p = gpPts(o), lo = o.kind === "line" ? -Infinity : 0, hi = o.kind === "ray" || o.kind === "line" ? Infinity : 1;
+  return p.reduce((m, b, i) => {
+    const a = p[i ? i - 1 : 0], dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.min(hi, Math.max(lo, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.min(m, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
+  }, Infinity);
+}
+const gpNum = (v) => String(Number(v.toFixed(10))).replace("-", "−");
+const gpGcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const gpR = (n, d) => { const g = gpGcd(n, d) * Math.sign(d); return [n / g, d / g]; };
+const gpQ = (v) => gpR(Math.round(v * 1e6), 1e6);
+const gpFrac = ([n, d]) => (n < 0 ? "−" : "") + Math.abs(n) + (d === 1 ? "" : "/" + d);
+const gpSub = (p, q) => gpR(p[0] * q[1] - q[0] * p[1], p[1] * q[1]);
+function gpLineEq([a, b]) {
+  const [x1, y1, x2, y2] = [...a, ...b].map(gpQ);
+  const dx = gpSub(x2, x1), dy = gpSub(y2, y1);
+  if (!dx[0]) return dy[0] ? "x = " + gpFrac(x1) : "";
+  const m = gpR(dy[0] * dx[1], dy[1] * dx[0]), c = gpSub(y1, gpR(m[0] * x1[0], m[1] * x1[1]));
+  const mx = !m[0] ? "" : (m[1] === 1 && Math.abs(m[0]) === 1 ? (m[0] < 0 ? "−" : "") : gpFrac(m)) + "x";
+  return "y = " + (!mx ? gpFrac(c) : mx + (!c[0] ? "" : (c[0] < 0 ? " − " : " + ") + gpFrac([Math.abs(c[0]), c[1]])));
+}
+function gpLen([a, b]) {
+  const [x1, y1, x2, y2] = [...a, ...b].map(gpQ), [p, q] = gpSub(x2, x1), [r, t] = gpSub(y2, y1);
+  if (q * t <= 1000) {
+    let [n, d] = gpR(p * p * t * t + r * r * q * q, q * q * t * t), k = 1, m = n * d;
+    if (Number.isSafeInteger(m) && m <= 1e10) {
+      for (let f = 2; f * f <= m; f++) while (m % (f * f) === 0) { m /= f * f; k *= f; }
+      [k, d] = gpR(k, d);
+      return !m ? "0" : m === 1 ? gpFrac([k, d]) : (k === 1 ? "" : k) + "√" + m + (d === 1 ? "" : "/" + d);
+    }
+  }
+  return String(Number(Math.hypot(b[0] - a[0], b[1] - a[1]).toPrecision(3)));
+}
+const gpL = (value) => ({ abc: "fghijklmnopqrstuvwzabcd", sep: ": ", value });
+const GP_KIND = {
+  dot: { abc: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", sep: " = ", value: ({ points: [[x, y]] }) => `(${gpNum(x)}, ${gpNum(y)})` },
+  seg: gpL((o) => gpLen(gpPts(o))),
+  ray: gpL((o) => gpLineEq(gpPts(o))),
+  line: gpL((o) => gpLineEq(gpPts(o))),
+};
+const gpObj = (id) => id ? GP.ink.find((o) => o.id === id) : null;
+function gpNames() {
+  const used = new Set(GP.ink.map((o) => o.name));
+  for (const o of GP.ink) {
+    const k = GP_KIND[o.kind];
+    if (!k || o.name) continue;
+    for (let i = 0; !o.name; i++) o.name = [...k.abc].map((ch) => i ? ch + "_" + i : ch).find((n) => !used.has(n));
+    used.add(o.name); o.id = ++GP.uid;
+  }
+}
+function gpText(o, lab) {
+  const k = GP_KIND[o.kind], v = k.value(o), n = o.name.replace(/_(\d+)/, (_, d) => [...d].map((c) => "₀₁₂₃₄₅₆₇₈₉"[c]).join(""));
+  return lab === "value" && v ? v : lab === "both" && v ? n + k.sep + v : n;
+}
+const gpParts = (t) => t.split(/(\d*√?\d+\/\d+)/).map((q, i) => i % 2 ? q.split("/") : q).filter((q) => q.length);
+const gpEsc = (s) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const gpHTML = (t) => gpParts(t).map((q) => typeof q === "string" ? gpEsc(q) : `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:0.78em;line-height:1.15;margin:0 2px"><span>${gpEsc(q[0])}</span><span style="align-self:stretch;text-align:center;border-top:1px solid currentColor">${gpEsc(q[1])}</span></span>`).join("");
+const gpTeX = (o, lab) => {
+  const v = GP_KIND[o.kind].value(o), n = o.name.replace(/_(\d+)$/, "_{$1}");
+  const t = (v || "").replace(/−/g, "-").replace(/(\d*√?\d+)\/(\d+)/g, "\\frac{$1}{$2}").replace(/√(\d+)/g, "\\sqrt{$1}");
+  return lab === "value" && v ? t : lab === "both" && v ? n + (o.kind === "dot" ? " = " : "\\colon ") + t : n;
+};
+function gpMath(el, tex, key) {
+  mjReady().then(() => { if (el.dataset.k === key) { el.replaceChildren(MathJax.tex2svg(tex, { display: false })); if (el.parentNode === GP.lay) gpRedraw(); } }).catch(() => {});
+}
+function gpLabels(L, segs, dots) {
+  const lay = GP.lay, W = GP.cv.clientWidth, H = GP.cv.clientHeight;
+  if (!lay) return;
+  Object.assign(lay.style, { left: GP.cv.offsetLeft + "px", top: GP.cv.offsetTop + "px", width: W + "px", height: H + "px" });
+  while (lay.children.length > L.length) lay.lastChild.remove();
+  const hit = (r, [x1, y1, x2, y2]) => {
+    let t0 = 0, t1 = 1;
+    for (const [p, q] of [[x1 - x2, x1 - r[0]], [x2 - x1, r[2] - x1], [y1 - y2, y1 - r[1]], [y2 - y1, r[3] - y1]]) {
+      if (!p) { if (q < 0) return false; continue; }
+      const t = q / p;
+      if (p < 0) { if (t > t1) return false; t0 = Math.max(t0, t); } else { if (t < t0) return false; t1 = Math.min(t1, t); }
+    }
+    return true;
+  };
+  const area = (r, s) => Math.max(0, Math.min(r[2], s[2]) - Math.max(r[0], s[0])) * Math.max(0, Math.min(r[3], s[3]) - Math.max(r[1], s[1]));
+  const placed = [], els = L.map(({ tex, color }, i) => {
+    const el = lay.children[i] || lay.appendChild(document.createElement("span")), key = tex + "|" + color;
+    if (el.dataset.k !== key) { el.dataset.k = key; el.style.color = color; el.textContent = tex.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2").replace(/\\sqrt\{([^}]*)\}/g, "√$1").replace(/\\colon /g, ": ").replace(/[{}_]/g, ""); gpMath(el, tex, key); }
+    return el;
+  });
+  for (const i of L.map((_, i) => i).sort((p, q) => L[q].dot - L[p].dot)) {
+    const l = L[i], el = els[i], w = el.offsetWidth, h = el.offsetHeight, c = [];
+    if (l.dot) for (const [nx, ny] of [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]]) c.push([l.a[0] + nx * (7 + w / 2), l.a[1] + ny * (7 + h / 2)]);
+    else {
+      const [ax, ay] = l.a, [bx, by] = l.b, len = Math.hypot(bx - ax, by - ay) || 1, nx = (ay - by) / len, ny = (bx - ax) / len, g = 7 + Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2;
+      for (const t of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) for (const s of [1, -1]) c.push([ax + (bx - ax) * t + s * nx * g, ay + (by - ay) * t + s * ny * g]);
+    }
+    let best = null, low = Infinity;
+    for (const [cx, cy] of c) {
+      const r = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+      let sc = r[0] < 0 || r[1] < 0 || r[2] > W || r[3] > H ? 1e5 : 0;
+      for (const p of placed) { const ov = area(r, p); if (ov) sc += 1000 + ov * 10; }
+      for (const sg of segs) if (hit(r, sg)) sc += 300;
+      for (const [x, y] of dots) if (x > r[0] - 4 && x < r[2] + 4 && y > r[1] - 4 && y < r[3] + 4) sc += 500;
+      if (sc < low) { low = sc; best = r; }
+      if (!sc) break;
+    }
+    placed.push(best);
+    Object.assign(el.style, { left: best[0] + "px", top: best[1] + "px", transform: "" });
+  }
+}
+function gpPlace() {
+  const m = GP.menu, b = GP.win.body, [px, py] = GP.mp, W = b.clientWidth, H = b.clientHeight, mw = m.offsetWidth, mh = m.offsetHeight;
+  const x = px + 2 + mw > W - 4 ? px - 2 - mw : px + 2, y = py + 2 + mh > H - 4 ? py - 2 - mh : py + 2;
+  m.style.left = Math.max(4, Math.min(x, W - mw - 4)) + "px";
+  m.style.top = Math.max(4, Math.min(y, H - mh - 4)) + "px";
+}
+function gpMenu(id, p) {
+  const m = GP.menu, o = gpObj(id);
+  if (!m) return;
+  if (!o) {
+    if (m.contains(document.activeElement)) GP.cv.focus({ preventScroll: true });
+    GP.mid = 0; m.hidden = true;
+    return;
+  }
+  GP.mid = GP.sel = id;
+  if (p) GP.mp = p;
+  const lab = o.lab || "name", r = (a, t) => `<button type="button" role="menuitemradio" data-a="${a}" aria-checked="${lab === a}">${t}</button>`;
+  m.innerHTML = `<div class="gph"></div><button type="button" role="menuitemcheckbox" data-a="show" aria-checked="${!!o.show}">Show label</button><div class="gps">Label shows:</div>${r("name", "Name")}${r("value", "Value")}${r("both", "Name &amp; value")}<div class="gps">Colour:</div><div class="gpc">${GP_TOOLS.filter(([t]) => t[0] === "#").map(([t, n]) => `<button type="button" role="menuitemradio" data-a="c:${t}" aria-checked="${o.color === t}" title="${n.replace(" pen", "")}" aria-label="${n.replace(" pen", "")}"><i style="background:${t}"></i></button>`).join("")}</div><div class="gps">${o.kind === "dot" ? "Size:" : "Thickness:"}</div><div class="gpc">${GP_SIZE.map((n, i) => `<button type="button" role="menuitemradio" data-a="w:${i + 1}" aria-checked="${(o.w || 2) === i + 1}" title="${n}" aria-label="${n}"><b style="${o.kind === "dot" ? `width:${GP_DOT[i] * 2}px;height:${GP_DOT[i] * 2}px;border-radius:50%` : `width:18px;height:${GP_LW[i]}px`}"></b></button>`).join("")}</div><button type="button" role="menuitem" data-a="ren">Rename…</button><button type="button" role="menuitem" data-a="del">Delete</button>`;
+  m.firstChild.innerHTML = gpHTML(gpText(o, "both"));
+  { const h = m.firstChild, tex = gpTeX(o, "both"); h.dataset.k = tex; gpMath(h, tex, tex); }
+  m.hidden = false; gpPlace();
+  m.querySelector("button").focus({ preventScroll: true });
+  gpRedraw();
+}
+function gpMenuClick(e) {
+  const b = e.target.closest("button[data-a]"), o = gpObj(GP.mid);
+  if (!b || !o) return;
+  const a = b.dataset.a;
+  if (a === "ren") {
+    const f = document.createElement("form");
+    f.innerHTML = `<input type="text" aria-label="New name" maxlength="12" autocomplete="off" spellcheck="false"><button type="submit" title="Apply" aria-label="Apply">✓</button><div class="gpe" role="alert" hidden></div>`;
+    const inp = f.querySelector("input"), err = f.querySelector(".gpe");
+    inp.value = o.name;
+    f.onsubmit = (ev) => {
+      ev.preventDefault();
+      const v = inp.value.trim();
+      const bad = !v ? "Enter a name" : !/^[A-Za-z][A-Za-z0-9]*(?:_\d+)?$/.test(v) ? "Use letters and digits, e.g. P or A_1" : GP.ink.some((x) => x.name === v && x.id !== o.id) ? `“${v}” is already used` : "";
+      if (bad) { err.textContent = bad; err.hidden = false; gpPlace(); inp.focus(); return; }
+      o.name = v; gpMenu(null); gpRedraw();
+    };
+    b.replaceWith(f); gpPlace(); inp.focus(); inp.select();
+    return;
+  }
+  if (a[1] === ":") { if (a[0] === "c") o.color = a.slice(2); else o.w = Number(a.slice(2)); gpMenu(o.id); return; }
+  if (a === "show") o.show = !o.show;
+  else if (a === "del") { GP.undo = GP.ink; GP.ink = GP.ink.filter((x) => x.id !== o.id); gpPrune(); GP.sel = 0; }
+  else { o.lab = a; o.show = true; }
+  gpMenu(null); gpRedraw();
+}
+function gpLong() {
+  const { o, p } = GP.lp;
+  GP.lp = null; gpUndo(); GP.ptr.clear(); GP.mode = ""; GP.drag = null; GP.stroke = null;
+  gpMenu(o, p);
+}
+const gpLongOff = () => { if (GP.lp) { clearTimeout(GP.lp.t); GP.lp = null; } };
+const gpUndo = () => { GP.ink = GP.undo; if (GP.con && GP.con.d) GP.con = null; };
+const GP_GRAB = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M16 2l7 7h-4v4h4V9l7 7-7 7v-4h-4v4h4l-7 7-7-7h4v-4H9v4l-7-7 7-7v4h4V9H9z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>')}") 16 16, move`;
+function gpHit(w, dots) {
+  for (const pass of dots ? [1] : [1, 0]) for (let i = GP.ink.length - 1; i >= 0; i--) {
+    const o = GP.ink[i];
+    if (pass ? o.kind === "dot" && gpDist(o, w) * GP.s <= 14 : GP_LINES.includes(o.kind) && gpDist(o, w) * GP.s <= 10) return i;
+  }
+  return -1;
+}
+function gpAt(w) {
+  const i = gpHit(w, true);
+  return i >= 0 ? GP.ink[i].points[0] : gpSnap(w);
+}
+function gpPick(w) {
+  const i = gpHit(w, true);
+  if (i >= 0) return GP.ink[i].id;
+  const o = { color: "#111", kind: "dot", points: [gpSnap(w)] };
+  GP.ink = [...GP.ink, o]; gpNames();
+  return o.id;
+}
+function gpJoin(b) {
+  GP.ink = [...GP.ink, { color: GP.color, kind: GP.con.k, a: GP.con.a, b }];
+  GP.con = null; gpNames();
+}
 function gpSnap([x, y]) {
   for (const d of GP.snaps || [1]) {
     const sx = Math.round(x / d) * d, sy = Math.round(y / d) * d;
@@ -1576,33 +1871,64 @@ function gpTools() {
     if (t[0] === "#") b.setAttribute("aria-pressed", String(t === GP.color && GP_INK.includes(GP.tool)));
     else if (GP_PICK.includes(t)) b.setAttribute("aria-pressed", String(t === GP.tool));
   }
-  GP.cv.style.cursor = { pen: "crosshair", dot: "crosshair", line: "crosshair", erase: "cell", move: "grab" }[GP.tool];
+  GP.cv.style.cursor = { pen: "crosshair", dot: "crosshair", seg: "crosshair", ray: "crosshair", line: "crosshair", erase: "cell", select: "default", shift: "default", move: "grab" }[GP.tool];
 }
 function gpInput(cv) {
   const P = GP.ptr;
   const at = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const world = ([x, y]) => [GP.cx + (x - cv.clientWidth / 2) / GP.s, GP.cy - (y - cv.clientHeight / 2) / GP.s];
+  const hover = (e) => { const t = GP.tool, k = GP_LINES.includes(t); return e.pointerType !== "touch" && gpHit(world(at(e)), k) >= 0 ? GP_HOVER[t] : k ? "crosshair" : "default"; };
   cv.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" && e.button) return;
+    if (GP.mid) { gpMenu(null); return; }
+    if (e.button === 2 || (e.pointerType === "mouse" && e.button)) return;
     if (P.size && e.pointerType !== GP.type) {
       if (e.pointerType !== "pen") return;
-      GP.ink = GP.undo; P.clear();
+      gpUndo(); P.clear();
     }
     if (P.size > 1) return;
     const p = at(e), w = world(p);
-    P.set(e.pointerId, p); GP.type = e.pointerType;
-    if (P.size === 2) { GP.ink = GP.undo; GP.mode = "pinch"; }
+    P.set(e.pointerId, p); GP.type = e.pointerType; gpLongOff();
+    if (P.size === 2) { gpUndo(); GP.mode = "pinch"; }
     else {
-      GP.undo = GP.ink; GP.mode = GP.tool;
+      gpNames();
+      const hit = gpHit(w), hid = hit >= 0 ? GP.ink[hit].id : 0;
+      if (GP.tool === "select") { GP.sel = hid; if (hid) cv.focus({ preventScroll: true }); }
+      if (hid && e.pointerType !== "mouse") GP.lp = { o: hid, p, id: e.pointerId, t: setTimeout(gpLong, 550) };
+      GP.undo = GP.ink; GP.mode = GP.tool; GP.drag = null;
       if (GP.mode === "pen") { GP.stroke = { color: GP.color, points: [w] }; GP.ink = [...GP.ink, GP.stroke]; }
-      if (GP.mode === "dot" || GP.mode === "line") { const q = gpSnap(w); GP.stroke = { color: GP.color, kind: GP.mode, points: GP.mode === "dot" ? [q] : [q, q] }; GP.ink = [...GP.ink, GP.stroke]; }
+      if (GP.mode === "dot") { GP.stroke = { color: "#111", kind: "dot", points: [gpSnap(w)] }; GP.ink = [...GP.ink, GP.stroke]; }
+      if (GP_LINES.includes(GP.mode)) {
+        const c = gpCon(), q = gpPick(w);
+        cv.focus({ preventScroll: true });
+        if (!c) GP.con = { k: GP.mode, a: q, d: p, id: e.pointerId, m: null };
+        else if (q === c.a) { c.d = p; c.id = e.pointerId; }
+        else gpJoin(q);
+      }
       if (GP.mode === "erase") gpErase(w, w);
+      if (GP.mode === "shift") {
+        const i = gpHit(w);
+        if (i >= 0) {
+          const t = GP.ink[i], ids = GP_LINES.includes(t.kind) ? [t.a, t.b] : [t.id], near = (q) => Math.hypot(w[0] - q[0], w[1] - q[1]);
+          GP.ink = GP.ink.map((o) => ids.includes(o.id) ? { ...o, points: o.points.map((q) => [...q]) } : o);
+          const objs = ids.map(gpObj), from = objs.map((o) => [...o.points[0]]);
+          GP.drag = { objs, from, o: w, g: from.length > 1 && near(from[1]) < near(from[0]) ? 1 : 0 };
+          cv.style.cursor = GP_GRAB;
+        }
+      }
+      if (GP.mode === "move") cv.style.cursor = "grabbing";
     }
     gpRedraw();
     cv.setPointerCapture(e.pointerId);
   });
   cv.addEventListener("pointermove", (e) => {
-    if (!P.has(e.pointerId)) return;
+    if (GP.lp && GP.lp.id === e.pointerId) { const q = at(e); if (Math.hypot(q[0] - GP.lp.p[0], q[1] - GP.lp.p[1]) > 8) gpLongOff(); }
+    if (!P.has(e.pointerId)) {
+      if (P.size) return;
+      const c = gpCon();
+      if (GP_HOVER[GP.tool] && e.pointerType !== "touch") cv.style.cursor = hover(e);
+      if (c) { c.m = gpAt(world(at(e))); gpRedraw(); }
+      return;
+    }
     if (GP.mode === "pinch") {
       const [a, b] = [...P.values()]; P.set(e.pointerId, at(e));
       const [c, d] = [...P.values()], gap = (u, v) => Math.max(1, Math.hypot(u[0] - v[0], u[1] - v[1])), mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
@@ -1614,40 +1940,88 @@ function gpInput(cv) {
       const o = P.get(e.pointerId), p = at(v);
       if (GP.mode === "move") gpZoom(1, o, p);
       if (GP.mode === "pen") GP.stroke.points.push(world(p));
-      if (GP.mode === "dot" || GP.mode === "line") GP.stroke.points[GP.stroke.points.length - 1] = gpSnap(world(p));
+      if (GP.mode === "dot") GP.stroke.points[0] = gpSnap(world(p));
+      if (GP_LINES.includes(GP.mode) && GP.con) GP.con.m = gpAt(world(p));
       if (GP.mode === "erase") gpErase(world(o), world(p));
+      if (GP.mode === "shift" && GP.drag) {
+        const d = GP.drag, { from, o: a, g } = d, q = world(p), raw = [from[g][0] + q[0] - a[0], from[g][1] + q[1] - a[1]], s = gpSnap(raw), k = s[0] !== raw[0] || s[1] !== raw[1] ? s.join() : "";
+        d.objs.forEach((ob, j) => { ob.points = [[from[j][0] + s[0] - from[g][0], from[j][1] + s[1] - from[g][1]]]; });
+        if (k && k !== d.k && navigator.vibrate) navigator.vibrate(8);
+        d.k = k;
+      }
       P.set(e.pointerId, p);
     }
     gpRedraw();
   });
-  const end = (e) => { if (P.delete(e.pointerId)) GP.mode = P.size ? "wait" : ""; };
+  const end = (e) => {
+    if (GP.lp && GP.lp.id === e.pointerId) gpLongOff();
+    if (!P.delete(e.pointerId)) return;
+    if (GP.mode === "shift" && GP.drag) {
+      const { objs, from, g } = GP.drag, [sx, sy] = gpSnap(objs[g].points[0]), dx = sx - from[g][0], dy = sy - from[g][1];
+      objs.forEach((ob, j) => { ob.points = [[from[j][0] + dx, from[j][1] + dy]]; });
+      GP.drag = null; gpRedraw();
+    }
+    const c = gpCon();
+    if (c && c.d && c.id === e.pointerId && GP_LINES.includes(GP.mode)) {
+      const p = at(e);
+      if (e.type === "pointerup" && Math.hypot(p[0] - c.d[0], p[1] - c.d[1]) > 6) { gpNames(); const q = gpPick(world(p)); if (q !== c.a) gpJoin(q); }
+      c.d = null;
+      if (e.pointerType === "touch") c.m = null;
+      gpRedraw();
+    }
+    if (!P.size && GP.tool === "move") cv.style.cursor = "grab";
+    if (!P.size && GP_HOVER[GP.tool]) cv.style.cursor = hover(e);
+    GP.mode = P.size ? "wait" : "";
+  };
   cv.addEventListener("pointerup", end);
   cv.addEventListener("pointercancel", end);
-  cv.addEventListener("wheel", (e) => {
+  cv.addEventListener("pointerleave", () => { if (GP.con && !P.size) { GP.con.m = null; gpRedraw(); } });
+  cv.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    if (P.size || GP.mid || (e.pointerType && e.pointerType !== "mouse")) return;
+    gpNames();
+    const p = at(e), i = gpHit(world(p));
+    if (i >= 0) gpMenu(GP.ink[i].id, p);
+  });
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault(); gpMenu(null);
     const d = e.deltaY * (e.deltaMode ? 33 : 1), p = at(e);
     gpZoom(1.15 ** (-Math.min(300, Math.max(-300, d)) / 100), p, p);
   }, { passive: false });
 }
 function gpInit() {
-  const w = GP.win = fwMake("winG", "Grid paper", { free: true, minw: 380 });
+  const w = GP.win = fwMake("winG", "Grid paper", { free: true, minw: 480 });
   const tools = document.createElement("span"), close = document.createElement("button"), cv = GP.cv = document.createElement("canvas");
   tools.className = "gpt"; tools.setAttribute("role", "group"); tools.setAttribute("aria-label", "Drawing tools");
   tools.innerHTML = GP_TOOLS.map(([t, name, face]) => `<button type="button" data-t="${t}" title="${name}" aria-label="${name}">${face || `<i style="background:${t}"></i>`}</button>`).join("");
   tools.onclick = (e) => {
     const b = e.target.closest("button"), t = b && b.dataset.t;
     if (!t) return;
-    const mid = [cv.clientWidth / 2, cv.clientHeight / 2];
+    const mid = [cv.clientWidth / 2, cv.clientHeight / 2], was = GP.tool;
     if (t[0] === "#") { GP.color = t; if (!GP_INK.includes(GP.tool)) GP.tool = "pen"; }
-    else if (t === "clear") GP.ink = GP.undo = [];
+    else if (t === "clear") { GP.ink = GP.undo = []; GP.con = null; }
     else if (t === "home") GP.fit = true;
     else if (t === "in" || t === "out") gpZoom(t === "in" ? 1.25 : 0.8, mid, mid);
     else GP.tool = t;
+    if (GP.tool !== was) GP.con = null;
     gpTools(); gpRedraw();
   };
   close.type = "button"; close.className = "gpx"; close.textContent = "✕"; close.title = "Close"; close.setAttribute("aria-label", "Close grid paper");
   close.onclick = () => gpOpen(false);
-  w.head.prepend(tools); w.head.append(close); w.body.append(cv);
+  const menu = GP.menu = document.createElement("div");
+  menu.className = "expMenu gpm"; menu.hidden = true; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Object menu");
+  menu.addEventListener("click", gpMenuClick);
+  cv.tabIndex = -1;
+  w.el.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.isComposing || !(GP.mid || GP.sel || GP.con)) return;
+    e.stopPropagation();
+    if (GP.mid) gpMenu(null);
+    else if (GP.con) { GP.con = null; gpRedraw(); }
+    else { GP.sel = 0; gpRedraw(); }
+  });
+  document.addEventListener("pointerdown", (e) => { if (GP.mid && e.target !== cv && !menu.contains(e.target)) gpMenu(null); }, true);
+  w.head.prepend(tools); w.head.append(close); GP.lay = document.createElement("div"); GP.lay.className = "gpl"; GP.lay.setAttribute("aria-hidden", "true");
+  w.body.append(cv, GP.lay, menu);
   GP.ctx = cv.getContext("2d");
   fwWire(w); gpInput(cv); gpTools();
   new ResizeObserver(gpDraw).observe(w.body);
@@ -1667,11 +2041,12 @@ function gpRefit() {
 }
 function gpOpen(on) {
   if (on && !GP.win) gpInit();
-  GP.open = on; GP.ptr.clear(); GP.mode = ""; toolsMarks();
+  GP.open = on; GP.ptr.clear(); GP.mode = ""; gpMenu(null); toolsMarks();
   const w = GP.win;
   if (!w) return;
   w.el.hidden = !on;
-  if (on) { w.col = w.big = w.moved = false; gpRefit(); fwFront(w); }
+  paintFloat();
+  if (on) { w.col = w.big = w.moved = false; gpRefit(); if (FW.on && !$("ansCard").hidden) fwPlaceAnswer(false); fwFront(w); }
 }
 function paintGrid() {
   const r = cur(), text = r ? (r.question || []).join(" ") : "", pv = r ? partView(r) : null;
@@ -1679,7 +2054,7 @@ function paintGrid() {
   if (!r) setTools(false);
   const key = r ? [S.orig && S.orig.id, S.vi, !!(S.tr && raw().tr), pv.split, pv.split ? pv.i : 0, text].join("|") : "";
   if (key === GP.key) return;
-  GP.key = key; GP.ink = GP.undo = []; GP.fit = true; GP.ptr.clear(); GP.mode = "";
+  GP.key = key; GP.ink = GP.undo = []; GP.fit = true; GP.ptr.clear(); GP.mode = ""; GP.sel = 0; gpMenu(null);
   const g = r && (GP_RANGE.exec((pv.question || []).join(" ")) || GP_RANGE.exec(text)), ends = g ? [g[1], g[2]].map((v) => Number(v.replace("−", "-").replace(/\s/g, ""))) : null;
   GP.range = ends && ends[0] < ends[1] ? ends : null;
   const front = FW.order.filter((w) => w.free && !w.el.hidden);
@@ -1687,14 +2062,15 @@ function paintGrid() {
   kcRefit();
   for (const w of front) fwFront(w);
 }
-const KC = { open: false, win: null, rows: [], edit: -1, deg: true, list: null, input: null, out: null };
-const KC_MINH = 460, KC_BAD = "Check the expression";
-const KC_FN = ["sin", "cos", "tan", "sin⁻¹", "cos⁻¹", "tan⁻¹", "ln", "log", "abs"];
-const KC_ALIAS = { sqrt: "√", cbrt: "∛", pi: "π", "*": "×", "·": "×", "−": "-", "–": "-", asin: "sin⁻¹", acos: "cos⁻¹", atan: "tan⁻¹" };
+const KC = { open: false, win: null, rows: [], sel: null, deg: true, list: null, input: null, mf: null, out: null, unit: null, warned: null, fmt: { mode: "sf", dp: 2, sf: 3 }, bar: null, menu: null, part: null };
+const KC_MINH = 520, KC_BAD = "Check the expression", KC_ML = "https://cdnjs.cloudflare.com/ajax/libs/mathlive/0.111.4/";
+const KC_RAD = "Radian mode: angles are in radians. Remove ° or switch to Degree.", KC_TRIG = /(?<![a-z])(?:sin|cos|tan|csc|sec|cot)\s*$/i;
+const KC_FN = ["sin", "cos", "tan", "csc", "sec", "cot", "sin⁻¹", "cos⁻¹", "tan⁻¹", "csc⁻¹", "sec⁻¹", "cot⁻¹", "ln", "log", "abs"];
+const KC_ALIAS = { sqrt: "√", cbrt: "∛", pi: "π", "*": "×", "·": "×", "−": "-", "–": "-", asin: "sin⁻¹", acos: "cos⁻¹", atan: "tan⁻¹", acsc: "csc⁻¹", asec: "sec⁻¹", acot: "cot⁻¹" };
 const kcDie = (msg) => { throw { kc: msg }; };
 function kcParse(src) {
   const s = src.trim().toLowerCase(), toks = [];
-  const re = /(?:(\d+\.?\d*|\.\d+)|(asin|acos|atan|(?:sin|cos|tan)(?:⁻¹)?|sqrt|cbrt|ln|log|abs|ans|pi|[πe√∛()+*\/^!%|×·÷−–-]))\s*/y;
+  const re = /(?:(\d+\.?\d*(?:\{\d+\})?|\.\d*\{\d+\}|\.\d+)|(asin|acos|atan|acsc|asec|acot|(?:sin|cos|tan|csc|sec|cot)(?:⁻¹)?|sqrt|cbrt|root|ln|log|abs|ans|pi|[πe√∛()+*\/^!%°|×·÷−–,-]))\s*/y;
   while (re.lastIndex < s.length) {
     const m = re.exec(s);
     if (!m) kcDie(KC_BAD);
@@ -1703,7 +2079,7 @@ function kcParse(src) {
   let i = 0, bars = 0;
   const eat = (t) => toks[i] === t && !!++i;
   const isNum = (t) => /^[\d.]/.test(t);
-  const starts = (t) => t !== undefined && !/^[-+×÷\/^!%)]/.test(t) && !(t === "|" && bars);
+  const starts = (t) => t !== undefined && !/^[-+×÷\/^!%°),]/.test(t) && !(t === "|" && bars);
   const close = (t) => { if (i < toks.length && !eat(t)) kcDie(KC_BAD); };
   const expr = () => {
     let a = term();
@@ -1725,7 +2101,7 @@ function kcParse(src) {
   const signed = () => eat("-") ? { op: "neg", a: signed() } : eat("+") ? signed() : power();
   const power = () => {
     let a = primary();
-    while (toks[i] === "!" || toks[i] === "%") a = { op: toks[i++], a };
+    while (["!", "%", "°"].includes(toks[i])) { if (toks[i] === "°" && a.op === "°") kcDie(KC_BAD); a = { op: toks[i++], a }; }
     return eat("^") ? { op: "^", a, b: signed() } : a;
   };
   const primary = () => {
@@ -1735,7 +2111,8 @@ function kcParse(src) {
     if (t === "√" || t === "∛") { const a = primary(); return { op: t, a: a.op === "()" ? a.a : a }; }
     if (t === "(") { const was = bars; bars = 0; const a = expr(); bars = was; close(")"); return { op: "()", a }; }
     if (t === "|") { bars++; const a = expr(); bars--; close("|"); return { op: "abs", a }; }
-    if (KC_FN.includes(t) && toks[i] === "(") return { op: t, a: primary().a };
+    if (t === "root" && eat("(")) { const was = bars; bars = 0; const a = expr(); if (!eat(",")) kcDie(KC_BAD); const b = expr(); bars = was; close(")"); return { op: "root", a, b }; }
+    if (KC_FN.includes(t)) return { op: t, a: toks[i] === "(" ? primary().a : power() };
     return kcDie(KC_BAD);
   };
   const tree = expr();
@@ -1754,44 +2131,126 @@ function kcFloat(f) {
   if (!Number.isFinite(f)) kcDie("Too large");
   return { f };
 }
-function kcExact(n, d = 1n, r = 1n) {
-  if (!d) kcDie("Undefined");
-  const g = kcGcd(n, d) * (d < 0n ? -1n : 1n);
-  n /= g; d /= g;
-  if (Math.max(kcBits(n), kcBits(d)) > 1000 || kcBits(r) > 120) return kcFloat(kcRatio(n, d) * Math.sqrt(Number(r)));
-  return { n, d, r: n ? r : 1n };
+const kcTermF = (u) => kcRatio(u.n, u.d) * (u.x > 2 ? Number(u.r) ** (1 / u.x) : Math.sqrt(Number(u.r))) * Math.PI ** u.k * (u.q ? Math.sqrt(kcValue(u.q)) : 1) * (u.a ? u.a.reduce((p, w) => p * w.s.f ** w.e, 1) : 1);
+const kcAtKey = (a) => a ? a.map((w) => w.s.key + "^" + w.e).join("*") : "";
+const kcRadKey = (v) => v ? v.t.map((u) => `${u.n}/${u.d}/${u.r}/${u.x}/${u.k}` + (u.q ? `[${kcRadKey(u.q)}]` : "") + (u.a ? `{${kcAtKey(u.a)}}` : "")).join() : "";
+const kcCmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+function kcAtMul(p = [], q = []) {
+  const o = new Map(p.map((w) => [w.s.key, w]));
+  for (const w of q) { const v = o.get(w.s.key); o.set(w.s.key, { s: w.s, e: (v ? v.e : 0) + w.e }); }
+  const r = [...o.values()].filter((w) => w.e).sort((a, b) => kcCmp(a.s.key, b.s.key));
+  return r.length ? r : undefined;
 }
-const kcIsExact = (...vs) => vs.every((v) => !("f" in v));
-const kcIsRational = (v) => kcIsExact(v) && v.r === 1n;
-const kcValue = (v) => kcIsExact(v) ? kcRatio(v.n, v.d) * Math.sqrt(Number(v.r)) : v.f;
-function kcAdd(a, b) {
-  if (kcIsExact(a, b)) {
-    if (!a.n) return b;
-    if (!b.n) return a;
-    if (a.r === b.r) return kcExact(a.n * b.d + b.n * a.d, a.d * b.d, a.r);
+function kcNum(terms) {
+  const m = new Map();
+  for (let { n, d, r, x = 2, k, q, a } of terms) {
+    if (!d) kcDie("Undefined");
+    if (r === 1n) x = 2;
+    if (a && !a.length) a = undefined;
+    const key = [r, x, k, kcRadKey(q), kcAtKey(a)].join("|"), o = m.get(key);
+    if (o) { n = n * o.d + o.n * d; d *= o.d; }
+    m.set(key, { n, d, r, x, k, ...(q && { q }), ...(a && { a }) });
   }
-  return kcFloat(kcValue(a) + kcValue(b));
+  const t = [];
+  for (const u of m.values()) {
+    if (!u.n) continue;
+    const g = kcGcd(u.n, u.d) * (u.d < 0n ? -1n : 1n);
+    t.push({ ...u, n: u.n / g, d: u.d / g });
+  }
+  for (const u of t) {
+    const w = u.a && u.a.find((w) => w.e === 2 && w.s.kind === "sin"), rest = w && u.a.filter((z) => z !== w);
+    const key = w && kcAtKey(kcAtMul(rest, [{ s: { key: "cos" + w.s.key.slice(3) }, e: 2 }])), o = w && t.find((z) => z.n === u.n && z.d === u.d && z.r === u.r && z.x === u.x && z.k === u.k && kcRadKey(z.q) === kcRadKey(u.q) && kcAtKey(z.a) === key);
+    if (o) return kcNum([...t.filter((z) => z !== u && z !== o), { ...u, a: rest }]);
+  }
+  if (t.length > 12 || t.some((u) => Math.max(kcBits(u.n), kcBits(u.d)) > 1000 || kcBits(u.r) > 120 || Math.abs(u.k) > 50 || (u.a && (u.a.length > 8 || u.a.some((w) => Math.abs(w.e) > 1000))))) return kcFloat(t.reduce((s, u) => s + kcTermF(u), 0));
+  t.sort((a, b) => (a.k !== 0) - (b.k !== 0) || a.k - b.k || !!a.q - !!b.q || !!a.a - !!b.a || a.x - b.x || kcCmp(a.r, b.r) || kcCmp(kcRadKey(a.q), kcRadKey(b.q)) || kcCmp(kcAtKey(a.a), kcAtKey(b.a)));
+  return { t };
+}
+const kcQ = (n, d = 1n, r = 1n, k = 0) => kcNum([{ n, d, r, k }]);
+const kcIsExact = (...vs) => vs.every((v) => !("f" in v));
+const kcValue = (v) => kcIsExact(v) ? v.t.reduce((s, u) => s + kcTermF(u), 0) : v.f;
+const kcNeg = (v) => kcIsExact(v) ? { t: v.t.map((u) => ({ ...u, n: -u.n })) } : { f: -v.f };
+const kcTiny = (v) => v.t.some((u) => u.a || u.q) && Math.abs(kcValue(v)) <= 1e-12 * v.t.reduce((s, u) => s + Math.abs(kcTermF(u)), 0);
+const KC_E = { kind: "e", key: "e", tex: "e", text: "e", f: Math.E, pt: "e", tp: "e" };
+function kcAtom(s, e = 1) {
+  if (Number.isNaN(s.f)) kcDie("Undefined");
+  if (!Number.isFinite(s.f)) kcDie("Too large");
+  if (s.tex.length > 3000) return kcFloat(s.f ** e);
+  s.pt ??= s.text; s.tp ??= `\\left(${s.tex}\\right)`;
+  return { t: [{ n: 1n, d: 1n, r: 1n, x: 2, k: 0, a: [{ s, e }] }] };
+}
+const kcIsE = (v) => kcIsExact(v) && kcRadKey(v) === "1/1/1/2/0{e^1}";
+function kcGrp(v, e) {
+  const T = kcTerms(v);
+  return kcAtom({ kind: "g", key: `(${kcRadKey(v)})`, v, f: kcValue(v), tex: `\\left(${T.tex}\\right)`, tb: T.tex, text: `(${T.text})`, tp: `\\left(${T.tex}\\right)` }, e);
+}
+function kcTermMul(x, y) {
+  let [g, r, i] = kcRadMul(x.r, x.x, y.r, y.x), a = kcAtMul(x.a, y.a);
+  if (kcBits(r) > 40 && x.r !== 1n && y.r !== 1n && x.x !== y.x) {
+    const [p, q] = x.x < y.x ? [x, y] : [y, x], t = kcRadAtom(kcQ(q.r), q.x);
+    if (kcIsExact(t)) { [g, r, i] = [1n, p.r, p.x]; a = kcAtMul(a, t.t[0].a); }
+  }
+  return { n: x.n * y.n * g, d: x.d * y.d, r, x: i, k: x.k + y.k, ...(a && { a }) };
+}
+function kcInv(u) {
+  const a = (u.a || []).map((w) => ({ s: w.s, e: -w.e }));
+  if (u.x > 2 && kcBits(u.r) * (u.x - 1) > 40) { const t = kcRadAtom(kcQ(u.r), u.x); if (kcIsExact(t)) return kcNum([{ n: u.d, d: u.n, r: 1n, k: -u.k, a: kcAtMul(a, t.t[0].a.map((w) => ({ s: w.s, e: -1 }))) }]); }
+  const [g, r, x] = u.x > 2 ? kcSurd(u.r ** BigInt(u.x - 1), u.x) : [1n, u.r, 2];
+  return kcNum([{ n: u.d * g, d: u.n * u.r, r, x, k: -u.k, a }]);
+}
+function kcAdd(a, b) {
+  return kcIsExact(a, b) ? kcNum([...a.t, ...b.t]) : kcFloat(kcValue(a) + kcValue(b));
 }
 function kcMul(a, b) {
   if (!kcIsExact(a, b)) return kcFloat(kcValue(a) * kcValue(b));
-  const g = kcGcd(a.r, b.r);
-  return kcExact(a.n * b.n * g, a.d * b.d, (a.r / g) * (b.r / g));
+  const out = [], fl = () => kcFloat(kcValue(a) * kcValue(b));
+  for (const x of a.t) for (const y of b.t) {
+    const u = kcTermMul(x, y);
+    if (!x.q || !y.q) { out.push(x.q || y.q ? { ...u, q: x.q || y.q } : u); continue; }
+    const s = kcRadKey(x.q) === kcRadKey(y.q) ? x.q : kcRad(kcMul(x.q, y.q), 2), p = kcIsExact(s) && kcMul({ t: [u] }, s);
+    if (!p || !kcIsExact(p)) return fl();
+    out.push(...p.t);
+  }
+  const big = (w) => w.s.kind === "rt" && w.e >= w.s.n, i = out.findIndex((u) => u.a && u.a.some(big));
+  if (i < 0) return kcNum(out);
+  const [u] = out.splice(i, 1), w = u.a.find(big), m = Math.floor(w.e / w.s.n);
+  return kcAdd(kcNum(out), kcMul(kcNum([{ ...u, a: u.a.map((z) => z === w ? { s: z.s, e: z.e - m * z.s.n } : z).filter((z) => z.e) }]), kcPow(w.s.v, kcQ(BigInt(m)))));
 }
 function kcDiv(a, b) {
-  if (kcIsExact(a, b)) return kcMul(a, kcExact(b.d, b.n * b.r, b.r));
-  return kcValue(b) ? kcFloat(kcValue(a) / kcValue(b)) : kcDie("Undefined");
+  if (!kcIsExact(a, b)) { const y = kcValue(b); return y ? kcFloat(kcValue(a) / y) : kcDie("Undefined"); }
+  const t = b.t;
+  if (!t.length || kcTiny(b)) kcDie("Undefined");
+  if (t.length === 1) return t[0].q ? kcDiv(kcMul(a, b), kcMul(b, b)) : kcMul(a, kcInv(t[0]));
+  if (t.length === 2 && t[0].k === t[1].k && t.every((u) => u.x === 2) && kcAtKey(t[0].a) === kcAtKey(t[1].a)) { const c = kcNum([t[0], { ...t[1], n: -t[1].n }]); return kcDiv(kcMul(a, c), kcMul(b, c)); }
+  if (!a.t.length) return a;
+  const c = kcDiv({ t: [a.t[0]] }, { t: [t[0]] });
+  if (a.t.length === t.length && kcEq(a, kcMul(c, b))) return c;
+  const s = kcQ(t[0].n, t[0].d), A = kcDiv(a, s), B = kcDiv(b, s);
+  if (!kcIsExact(A, B)) return kcFloat(kcValue(a) / kcValue(b));
+  const g = kcQ(A.t[0].n, A.t[0].d);
+  return kcMul(A.t.length === 1 ? A : kcMul(g, kcGrp(kcDiv(A, g), 1)), kcGrp(B, -1));
 }
+const kcEq = (a, b) => { if (!kcIsExact(a, b)) return false; const d = kcAdd(a, kcNeg(b)); return kcIsExact(d) && !d.t.length; };
 function kcPow(a, b) {
   const x = kcValue(a), y = kcValue(b);
   if (!x && y <= 0) kcDie("Undefined");
-  if (kcIsExact(a, b) && b.d === 1n && b.r === 1n) {
-    const k = kcAbs(b.n);
-    if (Number(k) * Math.max(kcBits(a.n), kcBits(a.d), kcBits(a.r)) <= 8192) {
-      const v = kcExact(a.n ** k * a.r ** (k / 2n), a.d ** k, k % 2n ? a.r : 1n);
-      return b.n < 0n ? kcDiv(kcExact(1n), v) : v;
-    }
+  if (!kcIsExact(a, b)) return kcFloat(x ** y);
+  const q = kcRat(b), p = kcRat(a);
+  if (q && q.d === 1n && kcAbs(q.n) <= 100000n) {
+    let r = kcQ(1n), m = a;
+    for (let k = kcAbs(q.n); k; k >>= 1n) { if (k & 1n) r = kcMul(r, m); if (k > 1n) m = kcMul(m, m); }
+    if (!kcIsExact(r) && a.t.length > 1 && kcAbs(q.n) <= 1000n) return kcGrp(a, Number(q.n));
+    return q.n < 0n ? kcDiv(kcQ(1n), r) : r;
   }
-  return kcFloat(x ** y);
+  if (!a.t.length || (p && p.n === p.d)) return a;
+  if (x < 0) kcDie("Undefined");
+  if (q && q.d <= 1000n && kcAbs(q.n) <= 100000n) return kcRad(kcPow(a, kcQ(q.n)), Number(q.d));
+  const [u] = b.t, w = b.t.length === 1 && !u.q && u.r === 1n && !u.k && u.a && u.a.length === 1 && u.a[0].e === 1 && u.a[0].s, E = kcIsE(a);
+  if (w && ((E && w.kind === "ln") || (p && p.n === 10n && p.d === 1n && w.kind === "log"))) return kcPow(w.v, kcQ(u.n, u.d));
+  const A = kcTerms(a), B = kcTerms(b);
+  if (E) return kcAtom({ kind: "ep", x: b, key: `e^(${kcRadKey(b)})`, f: Math.exp(y), tex: `e^{${B.tex}}`, text: `e^(${B.text})`, pt: `(e^(${B.text}))` });
+  const n = /^\d+$/.test(A.text);
+  return kcAtom({ kind: "pw", key: `(${kcRadKey(a)})^(${kcRadKey(b)})`, f: x ** y, dig: n, tex: (n ? A.tex : `\\left(${A.tex}\\right)`) + `^{${B.tex}}`, text: n ? `${A.text}^(${B.text})` : `(${A.text})^(${B.text})`, pt: `((${A.text})^(${B.text}))` });
 }
 function kcSquare(m) {
   let x = Number(m), a = 1, b = 1;
@@ -1808,19 +2267,84 @@ function kcSquare(m) {
   if (q * q === x) a *= q; else b *= x;
   return [BigInt(a), BigInt(b)];
 }
-function kcRoot(v) {
-  if (kcIsRational(v) && v.n > 0n) {
-    const a = kcSquare(v.n), b = kcSquare(v.d);
-    if (a && b) return kcExact(a[0], b[0] * b[1], a[1] * b[1]);
-  }
-  return kcIsExact(v) && !v.n ? v : kcFloat(Math.sqrt(kcValue(v)));
+function kcNth(m, n) {
+  if (m < 2n) return m;
+  const N = BigInt(n), s = Math.max(0, m.toString(2).length - 60), e = (s + Math.log2(Number(m >> BigInt(s)))) / n, f = Math.max(0, Math.floor(e) - 50);
+  let p = BigInt(Math.round(2 ** (e - f))) << BigInt(f);
+  for (let k = 0; k < 100 && e > 40; k++) { const q = ((N - 1n) * p + m / p ** (N - 1n)) / N; if (q === p || (k && q > p)) break; p = q; }
+  return [p, p - 1n, p + 1n].find((q) => q >= 0n && q ** N === m);
 }
-function kcCube(v) {
-  if (kcIsRational(v)) {
-    const [p, q] = [v.n, v.d].map((m) => BigInt(Math.round(Math.cbrt(Number(m)))));
-    if (p ** 3n === v.n && q ** 3n === v.d) return kcExact(p, q);
+function kcPart(m, x) {
+  if (x === 2 && m <= 9007199254740991n) return kcSquare(m);
+  const X = BigInt(x);
+  let a = 1n, b = 1n;
+  for (let p = 2n; p <= 10000n && p ** (X + 1n) <= m; p++) {
+    let c = 0n;
+    while (m % p === 0n) { m /= p; c++; }
+    a *= p ** (c / X); b *= p ** (c % X);
   }
-  return kcFloat(Math.cbrt(kcValue(v)));
+  const q = kcNth(m, x);
+  return q === undefined ? [a, b * m] : [a * q, b];
+}
+function kcSurd(R, L) {
+  if (kcBits(R) > 2000) return [1n, R, L];
+  let [a, b] = kcPart(R, L);
+  for (let p = 2; p <= L; p++) while (L % p === 0 && b > 1n) { const s = kcNth(b, p); if (s === undefined) break; b = s; L /= p; }
+  return L === 1 ? [a * b, 1n, 2] : [a, b, b === 1n ? 2 : L];
+}
+function kcRadMul(r1, x1, r2, x2) {
+  if (r1 === 1n) return [1n, r2, x2];
+  if (r2 === 1n) return [1n, r1, x1];
+  if (x1 === 2 && x2 === 2) { const g = kcGcd(r1, r2); return [g, (r1 / g) * (r2 / g), 2]; }
+  const L = x1 / Number(kcGcd(BigInt(x1), BigInt(x2))) * x2;
+  return kcSurd(r1 ** BigInt(L / x1) * r2 ** BigInt(L / x2), L);
+}
+function kcRad(v, n) {
+  if (n === 1 || (kcIsExact(v) && !v.t.length)) return v;
+  const x = kcValue(v), fl = () => kcFloat(n === 2 ? Math.sqrt(x) : n === 3 ? Math.cbrt(x) : Math.sign(x) * Math.abs(x) ** (1 / n));
+  if (kcIsExact(v) && kcTiny(v)) return kcFloat(0);
+  if (x < 0 && n % 2 === 0) kcDie("Undefined");
+  if (!kcIsExact(v)) return fl();
+  if (x < 0) return kcNeg(kcRad(kcNeg(v), n));
+  const r = v.t.length === 1 && !v.t[0].q ? kcRadTerm(v.t[0], n) : n === 2 && v.t.length <= 6 && !v.t.some((u) => u.q || u.a) ? kcNest(v) : null;
+  return r && kcIsExact(r) && r.t.every((u) => kcBits(u.r) < 40) ? r : kcRadAtom(v, n);
+}
+function kcRadTerm(u, n) {
+  const [a, b] = kcPart(kcAbs(u.n), n), [c, e] = kcPart(u.d, n), B = b * e ** BigInt(n - 1);
+  const [g, r, x] = u.r === 1n ? kcSurd(B, n) : kcSurd(B ** BigInt(u.x) * u.r, u.x * n);
+  const k = Math.floor(u.k / n), A = [], L = [];
+  for (const w of u.a || []) { const q = Math.floor(w.e / n); if (q) A.push({ s: w.s, e: q }); if (w.e - q * n) L.push({ s: w.s, e: w.e - q * n }); }
+  let v = kcNum([{ n: a * g, d: c * e, r, x, k, a: A }]), l = kcNum([{ n: u.n < 0n ? -1n : 1n, d: 1n, r: 1n, k: u.k - k * n, a: L }]);
+  if (!kcIsExact(v, l)) return null;
+  if (n % 2 === 0 && kcValue(v) < 0) v = kcNeg(v);
+  if (kcValue(l) < 0) { v = kcNeg(v); l = kcNeg(l); }
+  const q = kcRat(l);
+  return q && q.n === q.d ? v : kcMul(v, kcRadAtom(l, n));
+}
+function kcRadAtom(v, n) {
+  const T = kcTerms(v), x = kcValue(v);
+  return kcAtom({ kind: "rt", n, v, key: `rt${n}(${kcRadKey(v)})`, f: n === 2 ? Math.sqrt(x) : Math.sign(x) * Math.abs(x) ** (1 / n), tex: n === 2 ? `\\sqrt{${T.tex}}` : `\\sqrt[${n}]{${T.tex}}`, text: n === 2 ? `√(${T.text})` : n === 3 ? `∛(${T.text})` : `root(${T.text},${n})` });
+}
+function kcNest(v) {
+  const L = v.t.reduce((l, u) => l / kcGcd(l, u.d) * u.d, 1n), P = v.t.map((u) => ({ ...u, n: u.n * (L / u.d), d: 1n }));
+  const G = P.reduce((g, u) => kcGcd(g, u.n), 0n), [x, y] = P;
+  for (const u of P) u.n /= G;
+  if (P.length === 2 && !x.k && !y.k && x.r === 1n && y.x === 2) {
+    const D = x.n * x.n - y.n * y.n * y.r, s = D > 0n && kcSquare(D);
+    if (s && s[1] === 1n) {
+      const z = kcRad(kcQ(x.n - s[0], 2n), 2);
+      return kcMul(kcRad(kcQ(G, L), 2), kcAdd(kcRad(kcQ(x.n + s[0], 2n), 2), y.n < 0n ? kcNeg(z) : z));
+    }
+  }
+  const f = kcSquare(G * L), q = kcNum(P);
+  return f && kcIsExact(q) ? kcNum([{ n: f[0], d: L, r: f[1], k: 0, q }]) : kcRadAtom(v, 2);
+}
+function kcRootN(v, k) {
+  const q = kcIsExact(k) && kcRat(k), x = kcValue(v), y = kcValue(k);
+  if (!y || (!x && y < 0)) kcDie("Undefined");
+  if (q && q.d === 1n && kcAbs(q.n) <= 1000n) { const r = kcRad(v, Number(kcAbs(q.n))); return q.n < 0n ? kcDiv(kcQ(1n), r) : r; }
+  if (kcIsExact(v, k)) return kcPow(v, kcDiv(kcQ(1n), k));
+  return kcFloat(x < 0 && Number.isInteger(y) && y % 2 ? -((-x) ** (1 / y)) : x ** (1 / y));
 }
 function kcFact(v) {
   const f = kcValue(v);
@@ -1828,44 +2352,127 @@ function kcFact(v) {
   if (f > 170) kcDie("Too large");
   let p = 1n;
   for (let k = 2n; k <= BigInt(f); k++) p *= k;
-  return kcExact(p);
+  return kcQ(p);
 }
-function kcFunc(name, v, deg) {
-  const x = kcValue(v);
-  if (name === "ln" || name === "log") return x > 0 ? kcFloat(name === "ln" ? Math.log(x) : Math.log10(x)) : kcDie("Undefined");
-  if (name.endsWith("⁻¹")) {
-    const t = Math["a" + name.slice(0, 3)](x);
-    return kcFloat(deg ? Number((t * 180 / Math.PI).toPrecision(15)) : t);
+function kcTrig(name, A) {
+  const base = (a) => a ? kcQ(1n, a === 90 ? 1n : 2n, { 30: 1n, 45: 2n, 60: 3n, 90: 1n }[a]) : kcQ(0n);
+  const sin = (a) => { a = ((a % 360) + 360) % 360; return a <= 90 ? base(a) : a <= 180 ? base(180 - a) : kcNeg(a <= 270 ? base(a - 180) : base(360 - a)); };
+  if (name === "sin") return sin(A);
+  const c = sin(A + 90);
+  if (name === "cos") return c;
+  return c.t.length ? kcDiv(sin(A), c) : kcDie("Undefined");
+}
+function kcAngle(v, deg) {
+  if (!kcIsExact(v) || v.t.length > 1) return null;
+  const u = v.t[0] || { n: 0n, d: 1n, r: 1n, k: deg ? 0 : 1 };
+  if (u.r !== 1n || u.q || u.a || u.k !== (deg ? 0 : 1)) return null;
+  const n = deg ? u.n : u.n * 180n;
+  if (n % u.d) return null;
+  const A = Number((n / u.d) % 360n);
+  return A % 30 && A % 45 ? null : A;
+}
+const KC_INV = { sin: [-90, -60, -45, -30, 0, 30, 45, 60, 90], cos: [0, 30, 45, 60, 90, 120, 135, 150, 180], tan: [-60, -45, -30, 0, 30, 45, 60] };
+function kcArg(v) {
+  const q = kcRat(v);
+  if (q && q.d !== 1n) for (let k = 1; k <= 12; k++) {
+    const m = q.n * kcP10(k);
+    if (m % q.d) continue;
+    const s = String(kcAbs(m / q.d)).padStart(k + 1, "0"), t = s.slice(0, -k) + "." + s.slice(-k);
+    return { text: (q.n < 0n ? "−" : "") + t, tex: (q.n < 0n ? "-" : "") + t };
   }
+  return kcTerms(v);
+}
+function kcFnTex(name, v) {
+  const T = kcArg(v), N = name.endsWith("⁻¹") ? `\\${name.slice(0, 3)}^{-1}` : `\\${name}`;
+  return { tex: /^\d+$/.test(T.text) ? `${N} ${T.tex}` : `${N}\\left(${T.tex}\\right)`, text: `${name}(${T.text})` };
+}
+function kcLog(name, v) {
+  const q = kcRat(v), [u] = v.t, lg = (w) => kcLog(name, w), E = (w) => w.s.kind === "e" || w.s.kind === "ep";
+  if (q) {
+    if (q.n === q.d) return kcQ(0n);
+    if (name === "log" && q.n === 10n && q.d === 1n) return kcQ(1n);
+    if (q.n === 1n) return kcNeg(lg(kcQ(q.d)));
+    for (let m = Math.min(Math.max(kcBits(q.n), kcBits(q.d)), 1000); m > 1; m--) {
+      const a = kcNth(q.n, m), b = a === undefined ? undefined : kcNth(q.d, m);
+      if (b !== undefined) return kcMul(kcQ(BigInt(m)), lg(kcQ(a, b)));
+    }
+  }
+  if (name === "ln" && v.t.length === 1 && !u.q && u.a && u.a.some(E)) return u.a.filter(E).reduce((r, w) => kcAdd(r, kcMul(kcQ(BigInt(w.e)), w.s.kind === "e" ? kcQ(1n) : w.s.x)), lg(kcNum([{ ...u, a: u.a.filter((w) => !E(w)) }])));
+  const x = kcValue(v);
+  return kcAtom({ kind: name, fn: true, key: `${name}(${kcRadKey(v)})`, v, f: name === "ln" ? Math.log(x) : Math.log10(x), ...kcFnTex(name, v) });
+}
+function kcTrigAtom(name, rad, D) {
+  const [u] = rad.t, one = rad.t.length === 1 && u.r === 1n && !u.q, w = one && u.a && u.a.length === 1 && u.a[0].e === 1 && u.a[0].s;
+  if (w && w.kind === name + "⁻¹" && u.n === 1n && u.d === 1n && !u.k) return w.v;
+  if (one && !u.a && u.k === 1) { const m = 2n * u.d, z = ((u.n % m) + m) % m; rad = kcQ(z > u.d ? z - m : z, u.d, 1n, 1); }
+  const t = kcValue(rad);
+  if (t < 0) { const r = kcTrigAtom(name, kcNeg(rad), D); return name === "cos" ? r : kcNeg(r); }
+  if (name === "tan" && Math.abs(Math.cos(t)) < 1e-12) kcDie("Undefined");
+  const g = D && kcMul(rad, kcQ(180n, 1n, 1n, -1)), T = D && kcRat(g) && kcArg(g), F = D && !T && kcForm({ ...rad, deg: true }), p = T && !/^[\d.]+$/.test(T.text);
+  const s = !D ? kcFnTex(name, rad) : F ? { tex: `\\${name}\\left(${F.tex}\\right)`, text: `${name}(${F.text})` } : { tex: p ? `\\${name}\\left(\\left(${T.tex}\\right)^{\\circ}\\right)` : `\\${name} ${T.tex}^{\\circ}`, text: `${name}(${p ? `(${T.text})` : T.text}°)` };
+  return kcAtom({ kind: name, fn: true, key: `${name}(${kcRadKey(rad)})`, v: rad, f: Math[name](t), ...s });
+}
+const kcInvAtom = (name, v, rad) => kcAtom({ kind: name, fn: true, angle: true, v, key: `${name}(${kcRadKey(v)})`, f: rad, ...kcFnTex(name, v) });
+function kcFunc(name, v, deg, D) {
+  const x = kcValue(v);
+  if (name === "ln" || name === "log") return x <= 0 ? kcDie("Undefined") : kcIsExact(v) ? kcLog(name, v) : kcFloat(name === "ln" ? Math.log(x) : Math.log10(x));
+  const RC = { csc: "sin", sec: "cos", cot: "tan" }, g = RC[name.slice(0, 3)];
+  if (g && name.endsWith("⁻¹")) {
+    if (g !== "tan" && Math.abs(x) < 1) kcDie("Undefined");
+    let r = !x ? kcQ(1n, 2n, 1n, 1) : kcFunc(g + "⁻¹", kcDiv(kcQ(1n), v), false, D);
+    if (g === "tan" && x < 0) r = kcAdd(r, kcQ(1n, 1n, 1n, 1));
+    if (kcIsExact(v, r) && r.t.some((u) => u.a)) r = kcInvAtom(name, v, kcValue(r));
+    return deg ? { ...r, deg: true } : r;
+  }
+  if (g) return g === "tan" ? kcDiv(kcFunc("cos", v, deg, D), kcFunc("sin", v, deg, D)) : kcDiv(kcQ(1n), kcFunc(g, v, deg, D));
+  if (name.endsWith("⁻¹")) {
+    const f = name.slice(0, 3), A = KC_INV[f].find((a) => kcEq(kcTrig(f, a), v));
+    if (A === undefined && kcIsExact(v) && x < 0 && f !== "cos") { const r = kcFunc(name, kcNeg(v), deg, D); return { ...kcNeg(r), deg: r.deg }; }
+    if (A === undefined && kcIsExact(v) && f !== "tan" && Math.abs(x) > 1) kcDie("Undefined");
+    const r = A !== undefined ? kcQ(BigInt(A), 180n, 1n, 1) : !kcIsExact(v) ? kcFloat(Math["a" + f](x)) : kcInvAtom(name, v, Math["a" + f](x));
+    return deg ? { ...r, deg: true } : r;
+  }
+  const A = kcAngle(v, deg);
+  if (A !== null) return kcTrig(name, A);
+  if (kcIsExact(v)) return kcTrigAtom(name, deg ? kcMul(v, kcQ(1n, 180n, 1n, 1)) : v, D);
   const t = deg ? (x % 360) * Math.PI / 180 : x;
   const snap = (y) => { const h = Math.round(2 * y) / 2; return Math.abs(t) > 1e-8 && Math.abs(y - h) < 1e-15 * Math.max(1, Math.abs(t)) ? h : y; };
   if (name === "tan" && !snap(Math.cos(t))) kcDie("Undefined");
   return kcFloat(snap(Math[name](t)));
 }
+const kcHasDeg = (t, ans) => t.op === "°" || (t.op === "id" ? t.t === "ans" && !!ans && !!ans.deg : (t.op === "abs" || !KC_FN.includes(t.op)) && [t.a, t.b].some((u) => u && kcHasDeg(u, ans)));
 function kcEval(t, ans, deg) {
-  const a = t.a && kcEval(t.a, ans, deg), b = t.b && kcEval(t.b, ans, deg), minus = kcExact(-1n);
+  const a = t.a && kcEval(t.a, ans, deg), b = t.b && kcEval(t.b, ans, deg);
+  const keep = (r, on) => on ? { ...r, deg: true } : r, plain = (w) => !w.deg && kcIsExact(w) && kcRat(w), both = () => (a.deg || b.deg) && (a.deg || a.ang) && (b.deg || b.ang);
   switch (t.op) {
-    case "num": { const [w, f = ""] = t.t.split("."); return kcExact(BigInt(w + f), 10n ** BigInt(f.length)); }
-    case "id": return t.t === "π" ? { f: Math.PI } : t.t === "e" ? { f: Math.E } : ans || kcDie("No previous answer");
+    case "num": {
+      const [, w, dot, f, r] = /^(\d*)(\.?)(\d*)(?:\{(\d+)\})?$/.exec(t.t);
+      if (!r) return kcQ(BigInt(w + f), 10n ** BigInt(f.length));
+      if (!dot) kcDie(KC_BAD);
+      return kcQ(BigInt(w + f + r) - BigInt(w + f || "0"), 10n ** BigInt(f.length) * (10n ** BigInt(r.length) - 1n));
+    }
+    case "id": return t.t === "π" ? kcQ(1n, 1n, 1n, 1) : t.t === "e" ? kcAtom(KC_E) : ans || kcDie("No previous answer");
     case "()": return a;
-    case "+": return kcAdd(a, b);
-    case "-": return kcAdd(a, kcMul(minus, b));
-    case "neg": return kcMul(minus, a);
-    case "": case "×": return kcMul(a, b);
-    case "÷": case "/": return kcDiv(a, b);
+    case "+": return keep(kcAdd(a, b), both());
+    case "-": return keep(kcAdd(a, kcNeg(b)), both());
+    case "neg": return a.ang ? { ...kcNeg(a), ang: true } : keep(kcNeg(a), a.deg);
+    case "": case "×": return keep(kcMul(a, b), (a.deg && plain(b)) || (b.deg && plain(a)));
+    case "÷": case "/": return keep(kcDiv(a, b), a.deg && plain(b));
     case "^": return kcPow(a, b);
     case "!": return kcFact(a);
-    case "%": return kcMul(a, kcExact(1n, 100n));
-    case "√": return kcRoot(a);
-    case "∛": return kcCube(a);
-    case "abs": return kcIsExact(a) ? { ...a, n: kcAbs(a.n) } : { f: Math.abs(a.f) };
-    default: return kcFunc(t.op, a, deg);
+    case "%": return kcMul(a, kcQ(1n, 100n));
+    case "°": return { ...kcMul(a, kcQ(1n, 180n, 1n, 1)), ang: true };
+    case "√": return kcRad(a, 2);
+    case "∛": return kcRad(a, 3);
+    case "root": return kcRootN(a, b);
+    case "abs": return kcValue(a) < 0 ? kcNeg(a) : a;
+    default: return kcFunc(t.op, a, deg && !(/^(sin|cos|tan|csc|sec|cot)$/.test(t.op) && (a.deg || kcHasDeg(t.a, ans))), deg);
   }
 }
 function kcTex(t) {
   const bare = (u) => kcTex(u.op === "()" ? u.a : u);
   switch (t.op) {
-    case "num": return t.t;
+    case "num": return t.t.replace(/\{(\d+)\}/, "\\overline{$1}");
     case "id": return { "π": "\\pi ", e: "e", ans: "\\text{ans}" }[t.t];
     case "()": return `\\left(${kcTex(t.a)}\\right)`;
     case "+": case "-": case "": return kcTex(t.a) + t.op + kcTex(t.b);
@@ -1876,35 +2483,159 @@ function kcTex(t) {
     case "^": return `{${kcTex(t.a)}}^{${bare(t.b)}}`;
     case "!": return kcTex(t.a) + "!";
     case "%": return kcTex(t.a) + "\\%";
+    case "°": return kcTex(t.a) + "^{\\circ}";
     case "√": return `\\sqrt{${kcTex(t.a)}}`;
     case "∛": return `\\sqrt[3]{${kcTex(t.a)}}`;
+    case "root": return `\\sqrt[${kcTex(t.b)}]{${kcTex(t.a)}}`;
     case "abs": return `\\left|${kcTex(t.a)}\\right|`;
     default: return `\\${t.op.replace("⁻¹", "^{-1}")}\\left(${kcTex(t.a)}\\right)`;
   }
 }
-function kcForm(v, dec) {
-  const exact = kcIsExact(v), whole = exact && v.d === 1n && v.r === 1n, len = (n) => String(kcAbs(n)).length;
-  const neat = exact && (whole ? len(v.n) <= 20 : Math.max(len(v.n), len(v.d), len(v.r)) <= 12), both = neat && !whole;
-  if (neat && !(both && dec)) {
-    const n = kcAbs(v.n), k = v.r !== 1n && n === 1n ? "" : String(n), neg = v.n < 0n;
-    const text = k + (v.r === 1n ? "" : "√" + v.r), tex = k + (v.r === 1n ? "" : `\\sqrt{${v.r}}`);
-    return { both, sign: "=", text: (neg ? "−" : "") + text + (v.d === 1n ? "" : "/" + v.d), tex: (neg ? "-" : "") + (v.d === 1n ? tex : `\\frac{${tex}}{${v.d}}`) };
-  }
-  const f = kcValue(v), x = Number(f.toPrecision(10)), size = Math.abs(x);
-  const [m, e] = (x && (size >= 1e10 || size < 1e-6) ? x.toExponential() : String(x)).split("e"), p = e && String(Number(e));
-  return { both, sign: Math.abs(x - f) <= 1e-13 * Math.abs(f) ? "=" : "≈", text: (m + (p ? "×10^" + p : "")).replace(/-/g, "−"), tex: m + (p ? `\\times 10^{${p}}` : "") };
+const KC_TEXOP = { pi: "π", times: "×", cdot: "×", ast: "×", div: "÷", ln: "ln", log: "log", lg: "log", exponentialE: "e", "%": "%", vert: "|", mid: "|", lvert: "|", rvert: "|", lparen: "(", rparen: ")", lbrack: "(", rbrack: ")", circ: "°", degree: "°", ",": "", ";": "", ":": "", "!": "", " ": "", quad: "", qquad: "" };
+const KC_ATOM = /^(\d+\.?\d*(?:\{\d+\})?|\.\d*\{\d+\}|\.\d+|π|e|ans)$/;
+function kcFromTex(tex) {
+  const s = String(tex);
+  let i = 0;
+  const sp = () => { while (s[i] === " ") i++; };
+  const name = () => { const m = /^\\([a-zA-Z]+|[^])/.exec(s.slice(i)); i += m ? m[0].length : 1; return m ? m[1] : ""; };
+  const delim = () => { sp(); return s[i] === "\\" ? name() : s[i++] || ""; };
+  const closed = (t) => { t = t.replace(/^(?:[√∛]|root|abs|ln|log|(?:sin|cos|tan|csc|sec|cot)(?:⁻¹)?)(?=\()/, ""); let d = 0; for (let k = 0; k < t.length; k++) { d += t[k] === "(" ? 1 : t[k] === ")" ? -1 : 0; if (!d) return t[0] === "(" && k === t.length - 1; } return false; };
+  const wrap = (t) => KC_ATOM.test(t) || closed(t) ? t : `(${t})`;
+  const right = () => /^\\m?right(?![a-zA-Z])/.test(s.slice(i));
+  const seq = (end) => {
+    let out = "";
+    for (;;) { sp(); if (i >= s.length || s[i] === end || right()) return out; out += one(out); }
+  };
+  const arg = () => { sp(); if (s[i] !== "{") return s[i] === "\\" ? one("") : s[i++] || ""; i++; const t = seq("}"); i++; return t; };
+  const one = (out) => {
+    const c = s[i];
+    if (c === "{") { i++; const t = seq("}"); i++; return wrap(t); }
+    if (c === "^") { i++; const t = arg(); sp(); return t === "°" ? t : "^" + (KC_ATOM.test(t) && !/^[\d.]/.test(s[i] || "") || closed(t) ? t : `(${t})`); }
+    if (c === "_") { i++; arg(); return "?"; }
+    if (c !== "\\") { i++; return c === "*" ? "×" : c === "~" ? "" : c; }
+    const n = name();
+    if (/^[dt]?frac$/.test(n)) {
+      const f = wrap(arg()) + "/" + wrap(arg()), L = out.trim().slice(-1);
+      sp();
+      return (!L || "(+-".includes(L)) && !/^(?:[\d.^!%{|]|\\(?:[dt]?frac(?![a-zA-Z])|%))/.test(s.slice(i)) ? f : `(${f})`;
+    }
+    if (n === "sqrt") {
+      sp();
+      let k = "";
+      if (s[i] === "[") { i++; k = seq("]"); i++; }
+      const a = arg();
+      return !k ? `√(${a})` : k === "3" ? `∛(${a})` : `root(${a},${k})`;
+    }
+    if (n === "left" || n === "mleft") {
+      const d = delim(), t = seq("");
+      if (i < s.length) { name(); delim(); }
+      return (["|", "vert", "lvert"].includes(d) ? "abs(" : "(") + t + ")";
+    }
+    if (/^(sin|cos|tan|csc|sec|cot)$/.test(n)) { sp(); const m = /^\^\s*(?:\{\s*-\s*1\s*\}|-1)/.exec(s.slice(i)); if (m) i += m[0].length; return n + (m ? "⁻¹" : ""); }
+    if (/^arc(sin|cos|tan|csc|sec|cot)$/.test(n)) return n.slice(3) + "⁻¹";
+    if (/^(mathrm|mathit|mathup|text|textrm|operatorname)$/.test(n)) return arg();
+    if (n === "overline") return `{${arg()}}`;
+    if (n === "placeholder") { sp(); if (s[i] === "[") { const j = s.indexOf("]", i); i = j < 0 ? s.length : j + 1; } arg(); return "?"; }
+    return Object.hasOwn(KC_TEXOP, n) ? KC_TEXOP[n] : "?";
+  };
+  let out = "";
+  while (i < s.length) { out += seq(""); if (i < s.length) { name(); delim(); out += ")"; } }
+  return out.trim();
 }
-function kcRun(src) {
-  const prev = KC.rows[(KC.edit < 0 ? KC.rows.length : KC.edit) - 1];
+const kcWrap = (s) => /[+\-−\/×]/.test(s.replace(/^−/, "")) ? `(${s})` : s;
+const kcP10 = (k) => 10n ** BigInt(k);
+const kcHalf = (n, d) => (2n * n + d) / (2n * d);
+function kcRat(v) {
+  if (!kcIsExact(v)) return v.q;
+  const [u] = v.t;
+  return !u ? { n: 0n, d: 1n } : v.t.length === 1 && u.r === 1n && !u.k && !u.q && !u.a ? { n: u.n, d: u.d } : undefined;
+}
+function kcRatOf(f) {
+  const m = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(f)), e = Number(m[4] || 0) - (m[3] || "").length, n = BigInt(m[1] + m[2] + (m[3] || ""));
+  return e >= 0 ? { n: n * kcP10(e), d: 1n } : { n, d: kcP10(-e) };
+}
+function kcDec({ n, d }, fmt) {
+  const sg = n < 0n ? "-" : "", a = kcAbs(n), mode = fmt.mode;
+  if (mode === "dp") {
+    const k = fmt.dp, s = kcHalf(a * kcP10(k), d), str = String(s).padStart(k + 1, "0");
+    return { m: (s ? sg : "") + (k ? str.slice(0, -k) + "." + str.slice(-k) : str), exact: s * d === a * kcP10(k) };
+  }
+  const k = mode === "sf" ? fmt.sf : 3;
+  if (!a) return { m: mode === "sf" && k > 1 ? "0." + "0".repeat(k - 1) : "0", exact: true };
+  let E = String(a).length - String(d).length;
+  if (E >= 0 ? a < d * kcP10(E) : a * kcP10(-E) < d) E--;
+  const sh = k - 1 - E, num = sh >= 0 ? a * kcP10(sh) : a, den = sh >= 0 ? d : d * kcP10(-sh);
+  let s = kcHalf(num, den);
+  const exact = s * den === num;
+  if (s === kcP10(k)) { s = kcP10(k - 1); E++; }
+  const digs = String(s), z = E - digs.length + 1;
+  if (E >= 10 || mode === "sci") return { m: sg + digs[0] + (digs.length > 1 ? "." + digs.slice(1) : ""), p: String(E), exact };
+  return { m: sg + (z >= 0 ? digs + "0".repeat(z) : E >= 0 ? digs.slice(0, E + 1) + "." + digs.slice(E + 1) : "0." + "0".repeat(-E - 1) + digs), exact };
+}
+function kcTerms(v) {
+  const t = [...v.t], p = t.findIndex((u) => u.n > 0n);
+  if (p > 0) t.unshift(...t.splice(p, 1));
+  const pi = (k, x) => !k ? "" : (x ? "\\pi " : "π") + (k < 2 ? "" : x ? `^{${k}}` : "^" + k);
+  const rt = (u, x) => u.r === 1n ? "" : x ? (u.x === 2 ? `\\sqrt{${u.r}}` : `\\sqrt[${u.x}]{${u.r}}`) : u.x === 2 ? `√(${u.r})` : u.x === 3 ? `∛(${u.r})` : `root(${u.r},${u.x})`;
+  const pow = (w, x, bare) => { const e = Math.abs(w.e); return e > 1 ? (x ? `${w.s.tp}^{${e}}` : w.s.pt + "^" + e) : x ? (bare && w.s.tb) || w.s.tex : w.s.text; };
+  const cat = (P) => P.filter((p) => p[0]).reduce((o, [p, s], i, Q) => o + (i && ((Q[i - 1][1] || {}).fn || (s || {}).dig) ? "\\cdot " : "") + p, "");
+  let text = "", tex = "";
+  t.forEach((u, j) => {
+    const A = u.a || [], up = A.filter((w) => w.e > 0), dn = A.filter((w) => w.e < 0), n = kcAbs(u.n), kn = Math.max(u.k, 0), kd = Math.max(-u.k, 0);
+    const s = u.q && kcTerms(u.q), c = n === 1n && (u.r !== 1n || kn || u.q || up.length) ? "" : String(n), d = u.d === 1n ? "" : String(u.d), frac = !!(d || kd || dn.length);
+    const nb = frac && !c && u.r === 1n && !kn && !u.q && up.length === 1, db = !d && !kd && dn.length === 1;
+    const tj = (o, L) => L.reduce((o, w) => { const p = pow(w); return o + (/\d$/.test(o) && /^\d/.test(p) ? "×" : "") + p; }, o);
+    const nt = tj(c + rt(u) + (s ? `√(${s.text})` : "") + pi(kn), up), dt = tj(d + pi(kd), dn);
+    const nx = cat([[c], [rt(u, true)], [s && `\\sqrt{${s.tex}}`], [pi(kn, true)], ...up.map((w) => [pow(w, true, nb), w.s])]), dx = cat([[d], [pi(kd, true)], ...dn.map((w) => [pow(w, true, db), w.s])]);
+    text += (u.n < 0n ? "−" : j ? "+" : "") + nt + (dt ? "/" + (!!d + !!kd + dn.length > 1 ? `(${dt})` : dt) : "");
+    tex += (u.n < 0n ? "-" : j ? "+" : "") + (dx ? `\\frac{${nx}}{${dx}}` : nx);
+  });
+  if (!t.length) text = tex = "0";
+  return { text, tex };
+}
+function kcForm(v) {
+  if (v.deg) {
+    const ag = (u) => u.a && u.a.some((w) => w.s.angle), Q = kcIsExact(v) ? v.t.filter(ag) : [];
+    if (Q.length && Q.every((u) => u.r === 1n && !u.k && !u.q && u.a.length === 1 && u.a[0].e === 1)) {
+      const A = kcTerms({ t: Q }), R = Q.length < v.t.length && kcForm({ t: v.t.filter((u) => !ag(u)), deg: true }), s = R && A.text[0] !== "−" ? "+" : "", text = (R ? R.text + s : "") + A.text;
+      return { sign: R ? R.sign : "=", text, tex: (R ? R.tex + s : "") + A.tex, show: (R ? R.show + s : "") + A.text, copy: kcWrap(text) };
+    }
+    const r = kcForm(v.q ? { f: v.f * 180 / Math.PI, q: v.q } : kcMul(v, kcQ(180n, 1n, 1n, -1))), p = kcWrap(r.text) !== r.text || /[\^a-zA-Z]/.test(r.text), w = p ? `(${r.text})` : r.text;
+    return { sign: r.sign, text: w + "°", tex: (p ? `\\left(${r.tex}\\right)` : r.tex) + "^{\\circ}", show: (p ? `(${r.show})` : r.show) + "°", copy: w + "°" };
+  }
+  const len = (n) => String(kcAbs(n)).length, fit = (v) => v.t.length <= 12 && v.t.every((u) => (u.d === 1n && u.r === 1n && !u.k && !u.q ? len(u.n) <= 20 : Math.max(len(u.n), len(u.d), len(u.r)) <= 12) && (!u.q || fit(u.q)));
+  if (kcIsExact(v) && fit(v)) {
+    const { text, tex } = kcTerms(v);
+    return { sign: "=", text, tex, show: text.replace(/([√∛])\((\d+)\)/g, "$1$2"), copy: kcWrap(text) };
+  }
+  const q = kcRat(v), r = q && kcDec(q, KC.fmt), f = kcValue(v), g = r || (Number.isFinite(f) ? kcDec(kcRatOf(f), KC.fmt) : { m: String(f) });
+  const text = (g.m + (g.p ? "×10^" + g.p : "")).replace(/-/g, "−");
+  return { sign: r && r.exact ? "=" : "≈", text, tex: g.m + (g.p ? `\\times 10^{${g.p}}` : ""), show: text, copy: kcWrap(text) };
+}
+function kcRun(src, approx) {
+  const prev = KC.rows[KC.rows.length - 1];
   try {
-    const t = kcParse(src);
-    return { src, tex: kcTex(t), val: kcEval(t, prev && prev.val, KC.deg), dec: false };
+    const t = kcParse(src), v = kcEval(t, prev && prev.val, KC.deg);
+    return { src, tex: kcTex(t), val: approx ? { ...kcFloat(kcValue(v)), deg: v.deg, q: kcRat(v.deg && kcIsExact(v) ? kcMul(v, kcQ(180n, 1n, 1n, -1)) : v) } : v, approx: !!approx };
   } catch (e) { return { error: e.kc || KC_BAD }; }
 }
+function kcSay(text, bad) {
+  KC.out.dataset.k = "";
+  KC.out.textContent = text;
+  KC.out.classList.toggle("bad", !!bad);
+}
+const kcText = () => KC.mf ? kcFromTex(KC.mf.value) : KC.input.value;
+function kcTexOf(text) { try { return kcTex(kcParse(text)); } catch (e) { return null; } }
 function kcPreview() {
-  const r = KC.input.value.trim() ? kcRun(KC.input.value) : { error: "" }, v = r.error === undefined && kcForm(r.val, false);
-  KC.out.classList.remove("bad");
-  KC.out.textContent = v ? `${v.sign} ${v.text}` : "";
+  const src = kcText();
+  KC.warned = null;
+  if (!KC.deg && src.includes("°")) { kcSay(KC_RAD); return; }
+  const r = src.trim() ? kcRun(src, false) : { error: "" }, v = r.error === undefined && kcForm(r.val);
+  kcSay(v ? `${v.sign} ${v.show}` : "");
+  if (!v) return;
+  const tex = (v.sign === "≈" ? "\\approx " : "=") + v.tex, out = KC.out;
+  out.dataset.k = tex;
+  mjReady().then(() => { if (out.dataset.k === tex) try { out.replaceChildren(MathJax.tex2svg("\\displaystyle " + tex, { display: false })); } catch (e) {} }).catch(() => {});
 }
 function kcMath(el, tex, text) {
   el.textContent = text;
@@ -1913,86 +2644,313 @@ function kcMath(el, tex, text) {
 function kcRows() {
   const make = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; if (text) el.textContent = text; if (tag === "button") el.type = "button"; return el; };
   KC.list.replaceChildren(...KC.rows.map((r, i) => {
-    const row = make("div", "kcr" + (i === KC.edit ? " on" : "")), ex = make("button", "kce"), val = make("div", "kcv"), tools = make("span", "kcb"), v = kcForm(r.val, r.dec);
-    row.dataset.i = i; ex.title = "Edit this calculation";
-    kcMath(ex, r.tex, r.src); kcMath(val, v.sign.replace("≈", "\\approx ") + v.tex, `${v.sign} ${v.text}`);
-    if (v.both) { const b = make("button", "kcd", r.dec ? "a/b" : "≈"); b.title = r.dec ? "Show the exact value" : "Show the decimal"; b.setAttribute("aria-label", b.title); tools.append(b); }
-    const del = make("button", "kcx", "✕"); del.title = "Delete this row"; del.setAttribute("aria-label", del.title); tools.append(del);
-    row.append(make("span", "kcn", String(i + 1)), ex, tools, val);
+    const row = make("div", "kcr"), ex = make("div", "kce"), val = make("div", "kcv"), del = make("button", "kcx", "✕"), v = kcForm(r.val);
+    row.dataset.i = i; ex.dataset.side = "0"; val.dataset.side = "1";
+    ex.title = val.title = "Tap to select, tap again to copy into the entry line";
+    del.title = "Delete this row"; del.setAttribute("aria-label", del.title);
+    kcMath(ex, r.tex, r.src); kcMath(val, (v.sign === "≈" ? "\\approx " : "=") + v.tex, `${v.sign} ${v.show}`);
+    row.append(ex, val, del);
     return row;
   }));
+  kcMark();
 }
-function kcSet(text, edit) {
-  KC.edit = edit; KC.input.value = text;
+function kcMark() {
+  const s = KC.sel, list = KC.list, box = KC.box;
+  let cell = null;
+  for (const row of list.children) {
+    const on = !!s && Number(row.dataset.i) === s.i;
+    row.classList.toggle("on", on);
+    for (const c of row.querySelectorAll("[data-side]")) { const hit = on && Number(c.dataset.side) === s.side; c.classList.toggle("sel", hit); if (hit) cell = row; }
+  }
+  (KC.mf || KC.input).parentElement.classList.toggle("away", !!s);
+  if (cell) {
+    if (cell.offsetTop < box.scrollTop) box.scrollTop = cell.offsetTop;
+    else if (cell.offsetTop + cell.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = cell.offsetTop + cell.offsetHeight - box.clientHeight;
+  }
+}
+function kcPick(s) { KC.sel = s; kcMark(); }
+function kcMove(up) {
+  const s = KC.sel, n = KC.rows.length;
+  if (up) { if (!s) { if (n) kcPick({ i: n - 1, side: 1 }); } else if (s.side) kcPick({ i: s.i, side: 0 }); else if (s.i) kcPick({ i: s.i - 1, side: 1 }); }
+  else if (s) kcPick(!s.side ? { i: s.i, side: 1 } : s.i < n - 1 ? { i: s.i + 1, side: 0 } : null);
+}
+const kcCell = (s) => s.side ? kcForm(KC.rows[s.i].val).copy : KC.rows[s.i].src;
+const KC_PUT = { insertionMode: "replaceSelection", selectionMode: "after", format: "latex" };
+function kcIns(text) {
+  const el = KC.input, i = el.selectionStart, j = el.selectionEnd, tex = KC.mf && kcTexOf(text);
+  const re = text === ")" ? /^°?\)/ : text === "°" ? /^°/ : null, skip = i === j && re && re.exec(el.value.slice(i));
+  KC.sel = null; kcMark();
+  if (KC.mf) { if (tex === null) KC.mf.executeCommand(["typedText", text]); else KC.mf.insert(tex, KC_PUT); }
+  else if (skip) el.setSelectionRange(i + skip[0].length, i + skip[0].length);
+  else if (text.endsWith("(")) { const r = text === "root(" ? "," : ""; el.setRangeText(text + el.value.slice(i, j) + r + (KC.deg && KC_TRIG.test(el.value.slice(0, i) + text.slice(0, -1)) ? "°" : "") + ")", i, j, "end"); const p = i === j ? i + text.length : r ? el.selectionEnd - 1 : -1; if (p >= 0) el.setSelectionRange(p, p); }
+  else el.setRangeText(text, i, j, "end");
+  kcPreview();
+}
+const kcPair = (v, i) => v.slice(i - 1, i + 1) === "()" ? 1 : v.slice(i - 1, i + 2) === "(°)" ? 2 : 0;
+function kcBack() {
+  const el = KC.input, i = el.selectionStart, j = el.selectionEnd;
+  if (KC.mf) KC.mf.executeCommand("deleteBackward");
+  else if (i !== j) el.setRangeText("", i, j, "end");
+  else if (i) el.setRangeText("", i - 1, i + kcPair(el.value, i), "end");
+  kcPreview();
+}
+function kcUse() {
+  const s = KC.sel, text = kcCell(s), el = KC.input, r = KC.rows[s.i], f = kcForm(r.val);
+  kcPick(null);
+  if (KC.mf) KC.mf.insert(!s.side ? r.tex : f.copy === f.text ? f.tex : `\\left(${f.tex}\\right)`, KC_PUT);
+  else el.setRangeText(text, el.selectionStart, el.selectionEnd, "end");
+  kcPreview();
+}
+function kcDrop(i) {
+  KC.rows.splice(i, 1);
+  const s = KC.sel, n = KC.rows.length;
+  KC.sel = s && n ? { i: Math.min(s.i, n - 1), side: s.side } : null;
   kcRows(); kcPreview();
 }
-function kcEnter() {
-  if (!KC.input.value.trim()) return;
-  const r = kcRun(KC.input.value), last = KC.edit < 0;
-  if (r.error) { KC.out.textContent = r.error; KC.out.classList.add("bad"); return; }
-  if (last) KC.rows.push(r); else KC.rows[KC.edit] = r;
-  kcSet("", -1);
-  if (last) requestAnimationFrame(() => { KC.list.scrollTop = KC.list.scrollHeight; });
+function kcCopy(text) {
+  if (!text) { kcSay("Nothing to copy"); return; }
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  kcSay("Copied");
 }
+function kcEnter(approx) {
+  if (KC.sel) { kcUse(); return; }
+  const src = kcText();
+  if (!src.trim()) return;
+  if (!KC.deg && src.includes("°") && KC.warned !== src) { KC.warned = src; kcSay(KC_RAD, true); return; }
+  const r = kcRun(src, approx);
+  if (r.error) { kcSay(r.error, true); return; }
+  KC.rows.push(r);
+  if (KC.mf) KC.mf.value = ""; else KC.input.value = "";
+  kcRows(); kcPreview();
+  requestAnimationFrame(() => { KC.box.scrollTop = KC.box.scrollHeight; });
+}
+function kcDeg(on) {
+  KC.deg = on;
+  try { localStorage.setItem("kcAngle", on ? "deg" : "rad"); } catch (e) {}
+  kcStatus(); kcPreview();
+}
+function kcPrefsLoad() {
+  try {
+    const d = JSON.parse(localStorage.getItem("kcFormat") || "null"), a = localStorage.getItem("kcAngle");
+    if (d && ["dp", "sf", "sci"].includes(d.mode)) KC.fmt = { mode: d.mode, dp: [0, 1, 2, 3, 4].includes(d.dp) ? d.dp : 2, sf: [1, 2, 3, 4].includes(d.sf) ? d.sf : 3 };
+    if (a === "deg" || a === "rad") KC.deg = a === "deg";
+  } catch (e) {}
+}
+function kcStatus() {
+  const f = KC.fmt, [u, d] = KC.bar.querySelectorAll(".kcp");
+  u.textContent = KC.deg ? "Degree" : "Radian";
+  d.textContent = f.mode === "dp" ? `Decimal places: ${f.dp}` : f.mode === "sf" ? `Significant figures: ${f.sf}` : "Scientific notation";
+}
+function kcMenu(part, e) {
+  const m = KC.menu, b = KC.win.body, f = KC.fmt;
+  KC.part = part || null;
+  for (const p of KC.bar.querySelectorAll(".kcp")) p.setAttribute("aria-expanded", String(p.dataset.p === KC.part));
+  if (!part) { m.hidden = true; return; }
+  const r = (v, t, on) => `<button type="button" role="menuitemradio" data-v="${v}" aria-checked="${on}">${t}</button>`;
+  const nums = (mode, name, list) => `<div class="kcnh">${name}</div><div class="kcnr" role="group" aria-label="${name}">${list.map((n) => r(mode + n, n, f.mode === mode && f[mode] === n)).join("")}</div>`;
+  m.setAttribute("aria-label", part === "u" ? "Angle unit" : "Decimals");
+  m.innerHTML = part === "u" ? r("deg", "Degree", KC.deg) + r("rad", "Radian", !KC.deg) : nums("dp", "Decimal places", [0, 1, 2, 3, 4]) + nums("sf", "Significant figures", [1, 2, 3, 4]) + r("sci", "Scientific notation", f.mode === "sci");
+  m.hidden = false;
+  const br = b.getBoundingClientRect(), pr = KC.bar.querySelector(`[data-p="${part}"]`).getBoundingClientRect(), at = e && (e.clientX || e.clientY);
+  const px = (at ? e.clientX : pr.left) - br.left, py = (at ? e.clientY : pr.bottom) - br.top;
+  const W = b.clientWidth, H = b.clientHeight, mw = m.offsetWidth, mh = m.offsetHeight;
+  const x = px + 2 + mw > W - 4 ? px - 2 - mw : px + 2, y = py + 2 + mh > H - 4 ? py - 2 - mh : py + 2;
+  m.style.left = Math.max(4, Math.min(x, W - mw - 4)) + "px";
+  m.style.top = b.scrollTop + Math.max(4, Math.min(y, H - mh - 4)) + "px";
+}
+function kcChoose(v) {
+  if (v === "deg" || v === "rad") kcDeg(v === "deg");
+  else kcFmtSet(v === "sci" ? { mode: "sci" } : { mode: v.slice(0, 2), [v.slice(0, 2)]: Number(v.slice(2)) });
+  kcMenu(null);
+}
+function kcFmtSet(patch) {
+  KC.fmt = { ...KC.fmt, ...patch };
+  try { localStorage.setItem("kcFormat", JSON.stringify(KC.fmt)); } catch (e) {}
+  kcStatus(); kcRows(); kcPreview();
+}
+const KC_FACE = { "x²": '<svg viewBox="0 0 20 24" width="22.5" height="27" aria-hidden="true"><rect x="1" y="8" width="10" height="12" rx="1" class="kfd"/><text x="13.5" y="8.5" font-size="10">2</text></svg>', "x³": '<svg viewBox="0 0 20 24" width="22.5" height="27" aria-hidden="true"><rect x="1" y="8" width="10" height="12" rx="1" class="kfd"/><text x="13.5" y="8.5" font-size="10">3</text></svg>', "xʸ": '<svg viewBox="0 0 21 24" width="23.6" height="27" aria-hidden="true"><rect x="1" y="8" width="10" height="12" rx="1" class="kfd"/><rect x="14" y="1" width="6" height="7.5" rx="1" class="kfd"/></svg>', "√": '<svg viewBox="0 0 26 24" width="29.2" height="27" aria-hidden="true"><path d="M1 14.5 3.6 13 7 21.5 11 2.5H25" class="kfl"/><rect x="13.5" y="6" width="10" height="12.5" rx="1" class="kfd"/></svg>', "∛": '<svg viewBox="0 0 30 24" width="33.8" height="27" aria-hidden="true"><text x="2" y="10" font-size="9">3</text><path d="M4.5 15 7.1 13.5 10.5 21.5 14.5 2.5H29" class="kfl"/><rect x="17" y="6" width="10" height="12.5" rx="1" class="kfd"/></svg>', "ⁿ√": '<svg viewBox="0 0 30 24" width="33.8" height="27" aria-hidden="true"><rect x="0.8" y="2" width="5.5" height="7" rx="1" class="kfd"/><path d="M4.5 15 7.1 13.5 10.5 21.5 14.5 2.5H29" class="kfl"/><rect x="17" y="6" width="10" height="12.5" rx="1" class="kfd"/></svg>', "a/b": '<svg viewBox="0 0 16 24" width="18.0" height="27" aria-hidden="true"><rect x="4" y="1.5" width="8" height="8" rx="1" class="kfd"/><path d="M1 12H15" class="kfl"/><rect x="4" y="14.5" width="8" height="8" rx="1" class="kfd"/></svg>', "eˣ": '<svg viewBox="0 0 20 24" width="22.5" height="27" aria-hidden="true"><text x="1" y="20" font-size="17">e</text><rect x="12.5" y="1" width="6" height="7.5" rx="1" class="kfd"/></svg>', "10ˣ": '<svg viewBox="0 0 30 24" width="33.8" height="27" aria-hidden="true"><text x="0.5" y="20" font-size="17">10</text><rect x="21" y="1" width="6" height="7.5" rx="1" class="kfd"/></svg>', "|x|": '<svg viewBox="0 0 22 24" width="24.8" height="27" aria-hidden="true"><path d="M2.5 3V22M19.5 3V22" class="kfl" style="stroke-width:2.4"/><rect x="6" y="6" width="10" height="12.5" rx="1" class="kfd"/></svg>', "n!": '<svg viewBox="0 0 20 24" width="22.5" height="27" aria-hidden="true"><rect x="1" y="6" width="10" height="12.5" rx="1" class="kfd"/><path d="M16.5 4.5V15.5" class="kfl" style="stroke-width:2.6"/><circle cx="16.5" cy="20" r="1.6"/></svg>', rec: '<svg viewBox="0 0 14 24" width="15.8" height="27" aria-hidden="true"><path d="M1 3H13" class="kfl"/><rect x="2" y="7" width="10" height="12.5" rx="1" class="kfd"/></svg>' };
 const KC_KEYS = {
-  "123": [["x²", "^2", "Square"], ["xʸ", "^", "Power"], ["7"], ["8"], ["9"], ["÷", "÷", "Divide"],
-    ["√", "√(", "Square root"], ["a/b", "/", "Fraction"], ["4"], ["5"], ["6"], ["×", "×", "Multiply"],
-    ["π"], ["e"], ["1"], ["2"], ["3"], ["−", "−", "Subtract"],
-    ["("], [")"], ["0"], ["."], ["ans", "ans", "Previous answer"], ["+", "+", "Add"],
-    ["AC", "", "Clear the input"], ["←", "", "Move left"], ["→", "", "Move right"], ["⌫", "", "Backspace"], ["↵", "", "Evaluate"]],
-  "f(x)": [["sin", "sin("], ["cos", "cos("], ["tan", "tan("], ["ln", "ln("], ["log", "log("], ["%"],
-    ["sin⁻¹", "sin⁻¹("], ["cos⁻¹", "cos⁻¹("], ["tan⁻¹", "tan⁻¹("], ["eˣ", "e^("], ["10ˣ", "10^("], ["n!", "!", "Factorial"],
-    ["∛", "∛(", "Cube root"], ["|x|", "abs(", "Absolute value"], ["DEG", "", "Switch between degrees and radians"], ["Clear all", "", "Delete every row"]],
+  "123": [["x²", "^2", "Square"], ["+", "+", "Add"], ["7"], ["8"], ["9"], ["=", "", "Exact result (Enter)"],
+    ["√", "√(", "Square root"], ["−", "−", "Subtract"], ["4"], ["5"], ["6"], ["≈", "", "Decimal result (Ctrl+Enter)"],
+    ["x³", "^3", "Cube"], ["×", "×", "Multiply"], ["1"], ["2"], ["3"], ["π"],
+    ["∛", "∛(", "Cube root"], ["÷", "÷", "Divide"], ["0"], ["."], ["°", "°", "Degrees"], ["e"],
+    ["%"], ["a/b", "/", "Fraction"], ["rec", "{", "Recurring decimal: type the repeating digits under the bar"], ["(", "(", "Brackets"], [")"], ["↑", "", "Select the row above"],
+    ["AC", "", "Clear the entry line (press again to delete every row)"], ["ans", "ans", "Previous answer"], ["⌫", "", "Backspace"], ["←", "", "Move left"], ["→", "", "Move right"], ["↓", "", "Select the row below"]],
+  "f(x)": [["sin", "sin("], ["cos", "cos("], ["tan", "tan("], ["ln", "ln("], ["log", "log("], ["xʸ", "^", "Power"],
+    ["sin⁻¹", "sin⁻¹("], ["cos⁻¹", "cos⁻¹("], ["tan⁻¹", "tan⁻¹("], ["eˣ", "e^("], ["10ˣ", "10^("], ["ⁿ√", "root(", "n-th root"],
+    ["csc", "csc("], ["sec", "sec("], ["cot", "cot("], ["|x|", "abs(", "Absolute value"], ["n!", "!", "Factorial"],
+    ["csc⁻¹", "csc⁻¹("], ["sec⁻¹", "sec⁻¹("], ["cot⁻¹", "cot⁻¹("]],
 };
+const KC_MFT = { rec: "\\overline{#0}", "x²": "^{2}", "x³": "^{3}", "xʸ": "^{#0}", "a/b": "\\frac{#@}{#?}", "√": "\\sqrt{#0}", "ⁿ√": "\\sqrt[#?]{#0}", "∛": "\\sqrt[3]{#0}", "|x|": "\\left|#0\\right|", "eˣ": "e^{#0}", "10ˣ": "10^{#0}", "π": "\\pi", ans: "\\mathrm{ans}", "×": "\\times", "÷": "\\frac{#@}{#?}", "−": "-", "%": "\\%", "n!": "!", "°": "\\degree" };
+function kcMfSkip() {
+  const mf = KC.mf, p = mf.position;
+  if (p >= mf.lastOffset || !/^\s*(?:\\degree|°|\\circ)\s*$/.test(mf.getValue(p, p + 1, "latex"))) return false;
+  mf.executeCommand("moveToNextChar");
+  return true;
+}
+function kcMfParen() {
+  const mf = KC.mf;
+  if (!KC.deg || !KC_TRIG.test(mf.getValue(0, mf.position, "latex"))) return false;
+  mf.insert("\\left(#0\\degree\\right)", { ...KC_PUT, selectionMode: "placeholder" });
+  kcPreview();
+  return true;
+}
+function kcMfKey(k) {
+  if (k === "(" && kcMfParen()) return;
+  if ((k === "°" || k === ")") && kcMfSkip() && k === "°") { kcPreview(); return; }
+  const mf = KC.mf, fn = KC_FN.includes(k) ? `\\${k.replace("⁻¹", "^{-1}")}\\left(#0${KC.deg && /^(sin|cos|tan|csc|sec|cot)$/.test(k) ? "\\degree" : ""}\\right)` : null;
+  const tex = fn || (k === "10ˣ" && /[\d.]$/.test(mf.getValue(0, mf.position, "latex")) ? "\\times " : "") + (KC_MFT[k] || "");
+  if (k === "(" || k === ")" || !tex) mf.executeCommand(["typedText", k, { simulateKeystroke: true }]);
+  else mf.insert(tex, { ...KC_PUT, selectionMode: k === "x²" || k === "x³" || !tex.includes("#") ? "after" : "placeholder" });
+  kcPreview();
+}
 function kcKey(b) {
-  const el = KC.input, i = el.selectionStart, j = el.selectionEnd, k = b.dataset.k;
-  const put = (text, from = i) => { el.setRangeText(text, from, j, "end"); kcPreview(); };
-  if (k === "AC") kcSet("", -1);
-  else if (k === "Clear all") { KC.rows = []; kcSet("", -1); }
-  else if (k === "←") el.setSelectionRange(Math.max(0, i - 1), Math.max(0, i - 1));
-  else if (k === "→") el.setSelectionRange(j + 1, j + 1);
-  else if (k === "⌫") put("", i === j ? Math.max(0, i - 1) : i);
-  else if (k === "↵") kcEnter();
-  else if (k === "DEG") { KC.deg = !KC.deg; b.textContent = KC.deg ? "DEG" : "RAD"; kcPreview(); }
-  else put((k === "10ˣ" && /[\d.]$/.test(el.value.slice(0, i)) ? "×" : "") + b.dataset.t);
+  const el = KC.input, mf = KC.mf, s = KC.sel, k = b.dataset.k, i = el.selectionStart, j = el.selectionEnd;
+  if (k === "AC") { const empty = !(mf ? mf.value : el.value).trim(); kcPick(null); if (mf) mf.value = ""; else el.value = ""; if (empty) { KC.rows = []; KC.sel = null; kcRows(); } kcPreview(); }
+  else if (k === "↑" || k === "↓") kcMove(k === "↑");
+  else if ((k === "←" || k === "→") && s) kcPick({ i: s.i, side: k === "→" ? 1 : 0 });
+  else if ((k === "←" || k === "→") && mf) mf.executeCommand(k === "←" ? "moveToPreviousChar" : "moveToNextChar");
+  else if (k === "←") { const p = i === j ? Math.max(0, i - 1) : i; el.setSelectionRange(p, p); }
+  else if (k === "→") { const p = i === j ? j + 1 : j; el.setSelectionRange(p, p); }
+  else if (k === "⌫") { if (s) kcPick(null); else kcBack(); }
+  else if (k === "=" || k === "≈") kcEnter(k === "≈");
+  else if (mf) { kcPick(null); kcMfKey(k); }
+  else kcIns((k === "10ˣ" && /[\d.]$/.test(el.value.slice(0, i)) ? "×" : "") + b.dataset.t);
+}
+let kcLib = null;
+function kcLoad() {
+  if (customElements.get("math-field")) return Promise.resolve(true);
+  return kcLib || (kcLib = new Promise((ok) => {
+    const sc = document.createElement("script"), t = setTimeout(() => ok(false), 6000);
+    sc.src = KC_ML + "mathlive.min.js";
+    sc.onload = () => { clearTimeout(t); ok(!!customElements.get("math-field")); };
+    sc.onerror = () => { clearTimeout(t); ok(false); };
+    document.head.append(sc);
+  }));
+}
+function kcMfInit() {
+  const M = window.MathfieldElement, old = KC.input, was = document.activeElement === old;
+  if (!M || KC.mf) return;
+  let mf = null;
+  try {
+    M.fontsDirectory = KC_ML + "fonts"; M.soundsDirectory = null;
+    mf = new M();
+    mf.setAttribute("aria-label", "Calculation");
+    old.replaceWith(mf);
+    Object.assign(mf, { mathVirtualKeyboardPolicy: "manual", smartMode: false, smartFence: true, smartSuperscript: false, popoverPolicy: "off", menuItems: [], inlineShortcuts: { ...mf.inlineShortcuts, log: "\\log" } });
+  } catch (e) { if (mf && mf.isConnected) mf.replaceWith(old); return; }
+  KC.mf = mf;
+  mf.addEventListener("input", kcPreview);
+  mf.addEventListener("pointerdown", () => { if (KC.sel) kcPick(null); });
+  mf.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    const k = e.key, s = KC.sel, mod = e.ctrlKey || e.metaKey;
+    const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (k === "Enter") { stop(); kcEnter(e.ctrlKey || e.shiftKey || e.metaKey); }
+    else if (s && (k === "ArrowUp" || k === "ArrowDown")) { stop(); kcMove(k === "ArrowUp"); }
+    else if (k === "ArrowUp" && !e.shiftKey) { const p = mf.position; setTimeout(() => { if (mf.position === p && !KC.sel) kcMove(true); }); }
+    else if (s && (k === "ArrowLeft" || k === "ArrowRight")) { stop(); kcPick({ i: s.i, side: k === "ArrowRight" ? 1 : 0 }); }
+    else if (s && (k === "Escape" || k === "Backspace")) { stop(); kcPick(null); }
+    else if (s && k === "Delete") { stop(); kcDrop(s.i); }
+    else if (s && mod && !e.altKey && k.toLowerCase() === "c") kcCopy(kcCell(s));
+    else if (k === "÷" && !mod && !e.altKey) { stop(); if (s) kcPick(null); kcMfKey(k); }
+    else if (s && (mod ? !e.altKey && k.toLowerCase() === "v" : k.length === 1 && !e.altKey)) kcPick(null);
+    else if (k === "(" && !mod && !e.altKey && kcMfParen()) stop();
+    else if ((k === ")" || k === "°") && !mod && !e.altKey && kcMfSkip() && k === "°") { stop(); kcPreview(); }
+  }, true);
+  for (const type of ["copy", "cut"]) mf.addEventListener(type, (e) => {
+    const text = KC.sel ? kcCell(KC.sel) : null;
+    if (text === null) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.clipboardData) e.clipboardData.setData("text/plain", text);
+  }, true);
+  mf.addEventListener("paste", (e) => {
+    const text = e.clipboardData ? e.clipboardData.getData("text/plain").replace(/[\r\n]+/g, " ") : "";
+    if (!text.trim() || kcTexOf(text) === null) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    kcIns(text);
+  }, true);
+  if (old.value.trim()) kcIns(old.value);
+  if (was) mf.focus();
+  kcPreview();
 }
 function kcInit() {
   const w = KC.win = fwMake("winC", "Calculator", { free: true, minw: 300 }), close = document.createElement("button");
-  const keys = (tab) => KC_KEYS[tab].map(([face, text = face, name = face]) => `<button type="button" data-k="${face}" data-t="${text}" title="${name}" aria-label="${name}">${face}</button>`).join("");
-  w.body.innerHTML = `<div class="kcl" role="group" aria-label="Calculations"></div>
-    <div class="kci"><input type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Calculation"><div class="kco" role="status"></div></div>
+  const keys = (tab) => KC_KEYS[tab].map(([face, text = face, name = face]) => `<button type="button" data-k="${face}" data-t="${text}" title="${name}" aria-label="${name}">${KC_FACE[face] || face}</button>`).join("");
+  w.body.innerHTML = `<div class="kcd"><div class="kcl" role="group" aria-label="Calculations"></div>
+    <div class="kci"><input type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Calculation"><div class="kco" role="status"></div></div></div>
+    <div class="kcb" role="group" aria-label="Settings"><button type="button" class="kcp" data-p="u" title="Right-click to change" aria-haspopup="menu" aria-expanded="false"></button><span aria-hidden="true">·</span><button type="button" class="kcp" data-p="f" title="Right-click to change" aria-haspopup="menu" aria-expanded="false"></button></div>
     <div class="kct" role="tablist">${Object.keys(KC_KEYS).map((t, i) => `<button type="button" role="tab" data-tab="${t}" aria-selected="${!i}">${t}</button>`).join("")}</div>
-    ${Object.keys(KC_KEYS).map((t, i) => `<div class="kck" data-pad="${t}"${i ? " hidden" : ""}>${keys(t)}</div>`).join("")}`;
+    ${Object.keys(KC_KEYS).map((t, i) => `<div class="kck" data-pad="${t}"${i ? " hidden" : ""}>${keys(t)}</div>`).join("")}
+    <div class="expMenu kcn" role="menu" hidden></div>`;
   KC.list = w.body.querySelector(".kcl"); KC.input = w.body.querySelector("input"); KC.out = w.body.querySelector(".kco");
-  const focus = () => KC.input.focus({ preventScroll: true });
-  KC.input.addEventListener("input", kcPreview);
-  KC.input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); kcEnter(); } });
-  w.body.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+  KC.box = w.body.querySelector(".kcd"); KC.bar = w.body.querySelector(".kcb"); KC.menu = w.body.querySelector(".kcn");
+  kcPrefsLoad(); kcStatus();
+  document.addEventListener("pointerdown", (e) => { if (KC.part && !e.target.closest("#winC .kcn, #winC .kcp")) kcMenu(null); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && KC.part) { e.preventDefault(); e.stopImmediatePropagation(); kcMenu(null); } }, true);
+  const el = KC.input, focus = () => (KC.mf || el).focus({ preventScroll: true });
+  el.addEventListener("input", kcPreview);
+  el.addEventListener("pointerdown", () => { if (KC.sel) kcPick(null); });
+  el.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    const k = e.key, s = KC.sel, i = el.selectionStart, j = el.selectionEnd, mod = e.ctrlKey || e.metaKey;
+    const stop = () => { e.preventDefault(); e.stopPropagation(); };
+    if (k === "Enter") { stop(); kcEnter(e.ctrlKey || e.shiftKey || e.metaKey); }
+    else if (k === "ArrowUp" || (k === "ArrowDown" && s)) { stop(); kcMove(k === "ArrowUp"); }
+    else if (s && (k === "ArrowLeft" || k === "ArrowRight")) { stop(); kcPick({ i: s.i, side: k === "ArrowRight" ? 1 : 0 }); }
+    else if (s && (k === "Escape" || k === "Backspace")) { stop(); kcPick(null); }
+    else if (s && k === "Delete") { stop(); kcDrop(s.i); }
+    else if (s && mod && !e.altKey && k.toLowerCase() === "c") kcCopy(kcCell(s));
+    else if (s && mod && !e.altKey && k.toLowerCase() === "v") kcPick(null);
+    else if (k.length === 1 && !mod && !e.altKey) {
+      if (s) kcPick(null);
+      if ("()°".includes(k)) { e.preventDefault(); kcIns(k); }
+    }
+    else if (k === "Backspace" && !mod && i === j && kcPair(el.value, i)) { e.preventDefault(); kcBack(); }
+  });
+  for (const type of ["copy", "cut"]) el.addEventListener(type, (e) => {
+    const text = KC.sel ? kcCell(KC.sel) : null;
+    if (text === null) return;
+    e.preventDefault();
+    if (e.clipboardData) e.clipboardData.setData("text/plain", text);
+  });
+  w.body.addEventListener("mousedown", (e) => { if (e.target.closest("button, .kce, .kcv")) e.preventDefault(); });
   w.body.addEventListener("click", (e) => {
-    const b = e.target.closest("button"), row = e.target.closest(".kcr"), i = row ? Number(row.dataset.i) : -1;
-    if (!b) return;
+    const b = e.target.closest("button"), cell = e.target.closest(".kce, .kcv"), row = e.target.closest(".kcr"), i = row ? Number(row.dataset.i) : -1;
+    if (!b && !cell) return;
     focus();
-    if (b.dataset.tab) {
-      for (const t of w.body.querySelectorAll(".kct button")) t.setAttribute("aria-selected", String(t === b));
+    if (b && b.dataset.tab) {
+      for (const t of w.body.querySelectorAll(".kct [data-tab]")) t.setAttribute("aria-selected", String(t === b));
       for (const p of w.body.querySelectorAll(".kck")) p.hidden = p.dataset.pad !== b.dataset.tab;
-    } else if (b.dataset.k) kcKey(b);
-    else if (b.classList.contains("kcd")) { KC.rows[i].dec = !KC.rows[i].dec; kcRows(); }
-    else if (b.classList.contains("kcx")) { KC.rows.splice(i, 1); if (KC.edit === i) KC.edit = -1; else if (KC.edit > i) KC.edit--; kcRows(); kcPreview(); }
-    else kcSet(KC.rows[i].src, i);
+    } else if (b && b.dataset.p) kcMenu(b.dataset.p, e);
+    else if (b && b.dataset.v) kcChoose(b.dataset.v);
+    else if (b && b.classList.contains("kcx")) kcDrop(i);
+    else if (b && b.dataset.k) kcKey(b);
+    else if (cell) {
+      const side = Number(cell.dataset.side);
+      if (KC.sel && KC.sel.i === i && KC.sel.side === side) kcUse(); else kcPick({ i, side });
+    }
+  });
+  w.body.addEventListener("contextmenu", (e) => {
+    const p = e.target.closest(".kcp");
+    if (!p && !e.target.closest(".kcn")) return;
+    e.preventDefault();
+    if (p) { focus(); kcMenu(p.dataset.p, e); }
   });
   close.type = "button"; close.className = "gpx"; close.textContent = "✕"; close.title = "Close"; close.setAttribute("aria-label", "Close calculator");
   close.onclick = () => kcOpen(false);
   w.head.append(close);
   fwWire(w);
   new ResizeObserver(() => requestAnimationFrame(kcRefit)).observe(fwBoard);
+  kcLoad().then((ok) => { if (ok) kcMfInit(); });
 }
 function kcRefit() {
   const { W, H } = fwSize(), w = KC.win;
   if (!KC.open || !W || !H) return;
   if (!w.moved) {
-    const e = FW.on ? fwEmpty([...($("ansCard").hidden ? [] : [fwShown(FW.wins.a)]), ...(GP.open ? [fwShown(GP.win)] : [])]) : null;
-    if (e && e.h >= KC_MINH) { const cw = Math.max(w.minw, Math.min(e.w, 380)); w.rect = { x: e.x + e.w - cw, y: e.y, w: cw, h: Math.min(e.h, 560) }; }
-    else w.rect = { x: W - FW_GAP - 360, y: H - FW_GAP - 520, w: 360, h: 520 };
+    const e = FW.on ? fwEmpty([...($("ansCard").hidden ? [] : [fwShown(FW.wins.a)]), ...(GP.open ? [fwShown(GP.win)] : [])], w.minw, KC_MINH) : null;
+    if (e && e.h >= KC_MINH) { const cw = Math.max(w.minw, Math.min(e.w, 380)); w.rect = { x: e.x + e.w - cw, y: e.y, w: cw, h: Math.min(e.h, 620) }; }
+    else w.rect = { x: W - FW_GAP - 360, y: H - FW_GAP - 580, w: 360, h: 580 };
   }
   w.rect = fwClamp(w.rect, w.col, w.minw);
   fwApply(w, false);
@@ -2002,8 +2960,10 @@ function kcOpen(on) {
   KC.open = on; toolsMarks();
   const w = KC.win;
   if (!w) return;
+  if (!on) kcMenu(null);
   w.el.hidden = !on;
-  if (on) { w.col = w.big = w.moved = false; kcRefit(); fwFront(w); KC.input.focus({ preventScroll: true }); }
+  paintFloat();
+  if (on) { w.col = w.big = w.moved = false; kcRefit(); if (FW.on && !$("ansCard").hidden) fwPlaceAnswer(false); fwFront(w); (KC.mf || KC.input).focus({ preventScroll: true }); }
 }
 function toolsMarks() {
   $("toolCalc").setAttribute("aria-checked", String(KC.open));
@@ -2031,10 +2991,24 @@ function wantsFigure(q) {
   const t = [...(q.question || []), ...(q.answer || []), ...(q.solution || [])].join(" ");
   return /\b(draw|sketch|plot|graph|histogram|diagram|number line|construct|net of|nets|bar chart|pie chart|pictogram|dot diagram|axes|axis|stem|whisker|venn|mark)\b/i.test(t);
 }
-$("figBtn").onclick = () => { const q = cur(); if (q) { figFail = null; autoFig(q); } };
+$("figBtn").onclick = () => {
+  if (LOCAL) {
+    const o = S.orig; if (!o || !o.id) return;
+    const vf = " --view " + viewKey();
+    localRequest("畫答案需要的圖（answer figures，" + viewName().toLowerCase() + "）", o, [
+      "node tools/local-apply.mjs prompt figs " + o.id + vf + "，照印出的提示判斷要不要畫圖、畫出來（例如 figs.json），對照題目數據檢查。",
+      "node tools/local-apply.mjs figs " + o.id + " figs.json" + vf]);
+    return;
+  }
+  const q = cur(); if (q) { figFail = null; autoFig(q); }
+};
 // asks Claude for the drawings the correct answer of q needs (histogram, graph, pictogram, number line ...)
 async function genFigs(q, signal) {
-  const prompt = `A maths question with its answer and worked solution:
+  const r = await sample.json(figsPrompt(q), { signal, modelTier: "complex", cache: false });
+  return cleanFigs(r.answer_figures);
+}
+function figsPrompt(q) {
+  return `A maths question with its answer and worked solution:
 Question:
 ${q.question.join("\n")}
 ${q.figure_svg ? "\nDiagram given in the question (SVG):\n" + q.figure_svg + "\n" : ""}
@@ -2049,8 +3023,6 @@ Reply with ONLY one JSON object, no other text: {"answer_figures": [{"part": "(1
 - "part" is the label of the part exactly as in the answer lines, or "" when the question has no parts.
 - "svg" is ${SVG_RULES}
 - Use [] if no drawing is needed.`;
-  const r = await sample.json(prompt, { signal, modelTier: "complex", cache: false });
-  return cleanFigs(r.answer_figures);
 }
 function needsFigs(q) { return !!q && wantsFigure(q) && !(q.answer_figures || []).length && !q.figs_checked; }
 async function autoFig(q) {
@@ -2076,12 +3048,59 @@ $("bAns").onclick = () => { S.answer = !S.answer; if (S.answer) { S.comment = fa
 
 /* ---------------- Claude ---------------- */
 let sample = null, imgLimits = null, ctl = null, db = null, canWrite = false;
+const LOCAL = (window.claude && window.claude.local) || null;
+const viewKey = (vi = S.vi) => vi < 0 ? "orig" : vi >= MOD0 ? "m" + (vi - MOD0 + 1) : "v" + (vi + 1);
+function localRequest(what, o, steps, extra) {
+  const root = (window.LOCAL_APP && window.LOCAL_APP.root) || "C:\\Claude\\Fluency Builder";
+  const where = !o || !o.id ? "" : [isFree(o) ? (o.topic || "FREE") : volLabel(o.volume) + (isMid(o.volume) ? "" : halfOf(o.volume, o.chapter)), isFree(o) ? "" : o.section || (o.chapter ? "Ch " + o.chapter : ""), qName(o)].filter(Boolean).join(" · ");
+  const text = "【Fluency Builder 本機請求】" + what + "\n" +
+    (o && o.id ? "題目 id：" + o.id + "（" + where + "：" + String((o.question || [])[0] || "").slice(0, 50) + "）\n資料檔：" + root + "\\data\\bank\\" + o.id + ".json（位置、題目文字）與 " + root + "\\data\\body\\" + o.id + ".json（圖、答案、詳解、變化數據、延伸挑戰、翻譯）\n"
+      : "資料檔：" + root + "\\data\\bank\\<id>.json 與 data\\body\\<id>.json（一題兩個檔）\n") +
+    "請在 " + root + " 裡做（說明見該資料夾 CLAUDE.md「本機編輯」）：\n" +
+    steps.map((s, i) => (i + 1) + ". " + s).join("\n") + "\n" +
+    (steps.length + 1) + ". 驗算答案與詳解、檢查 LaTeX 和圖之後告訴我；我會重新整理本機編輯頁（在那之前我不會在頁面上改這一題）。" +
+    (extra ? "\n\n" + extra : "");
+  return new Promise((resolve) => {
+    const dlg = document.createElement("dialog"), h = document.createElement("h2"), area = document.createElement("textarea"), st = document.createElement("p"), row = document.createElement("div"), again = document.createElement("button"), close = document.createElement("button");
+    dlg.id = "localReq"; dlg.style.cssText = "max-width:calc(100% - 32px);border:0;border-radius:14px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25)";
+    h.textContent = "本機版不呼叫 Claude：請把請求貼到 Claude Code"; h.style.cssText = "margin:0 0 8px;font-size:19px";
+    area.readOnly = true; area.value = text; area.rows = 14; area.style.cssText = "width:min(46em,80vw);font:13px/1.5 ui-monospace,Consolas,monospace;display:block;margin:0 0 8px";
+    st.className = "status"; row.className = "row"; row.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
+    again.type = close.type = "button"; again.className = "btn"; close.className = "btn fill"; again.textContent = "再複製一次"; close.textContent = "關閉";
+    row.append(again, close); dlg.append(h, area, st, row); document.body.append(dlg);
+    const copy = () => copyText(text).then((ok) => { st.textContent = ok ? "✓ 已複製到剪貼簿，請貼到 Claude Code。" : "無法自動複製，請選取上面的文字自行複製。"; });
+    again.onclick = copy;
+    const done = () => { dlg.remove(); resolve(true); };
+    close.onclick = () => { dlg.close(); done(); };
+    dlg.addEventListener("cancel", done);
+    dlg.showModal(); copy();
+  });
+}
+async function localSync() {
+  busy(true, "正在從 data/ 建置本機 Reader…");
+  let r; try { r = await LOCAL.sync(); } finally { busy(false); }
+  if (r.ok) {
+    try { const s = await rawDb.collection("pending").limit(1000).get(); for (const d of s.docs) await rawDb.doc("pending/" + d.id).delete(); } catch (e) {}
+    pendingAt = 0; syncDone = true; syncPaint();
+  }
+  $("mvHead").textContent = r.ok ? "已同步到本機 Reader（學生版還沒更新）" : "同步失敗";
+  $("mvText").textContent = (r.ok ? "要更新學生版，請跟 Claude 說「推送 Fluency Builder Reader」。\n\n" : "") + String(r.output || "").slice(-1500);
+  $("mvYes").onclick = () => { $("mvModal").hidden = true; }; $("mvModal").hidden = false;
+}
 // sync reminder: a write to the bank marks the Reader (reader/data/bank.json) out of date until bank.json is saved again.
 // Writes that touch only teacher-only fields (comment, ratings) are not published, so they do not count.
 const PRIVATE_FIELDS = new Set(["comment", "rating", "thumbUp", "thumbDown", "updatedAt"]);
 let syncDone = false, pendingAt = 0;
 function syncPaint() {
   const b = $("syncBar"); if (!b) return;
+  if (LOCAL) {
+    const dirty = pendingAt > 0;
+    b.hidden = !db || !(dirty || syncDone); b.classList.toggle("ok", !dirty);
+    b.innerHTML = dirty ? '<div>⚠ 題庫有修改尚未同步到本機 Reader：本機 Reader 和學生版都還看不到。</div><button class="btn" type="button" id="syncGo">一鍵同步到本機 Reader</button>'
+      : '<div>✓ 已同步到本機 Reader（reader/ 資料夾）。要更新學生版，請跟 Claude 說「推送 Fluency Builder Reader」。</div>';
+    const g = $("syncGo"); if (g) g.onclick = () => localSync();
+    return;
+  }
   let dl = 0; try { dl = Number(localStorage.getItem("tb_dl_at") || 0); } catch (e) {}
   const dirty = pendingAt > dl;
   b.hidden = !db || !(dirty || syncDone); b.classList.toggle("ok", !dirty);
@@ -2180,6 +3199,12 @@ $("stopBtn").onclick = () => ctl && ctl.abort();
     $("inStatus").textContent = "Claude isn't available in this view. Open this page on claude.ai.";
   }
   if (!imgLimits) { $("dropText").textContent = "Images can't be sent from this view. Type the question on the left."; $("fileIn").disabled = true; }
+  if (LOCAL) {
+    $("dropText").textContent = "本機版：圖片請直接貼到 Claude Code 的對話裡；這裡選好位置，題目文字可以留空。";
+    $("goBtn").textContent = "複製請求：整理題目並解題"; $("bVar").textContent = "複製請求：變化數據"; $("modGo").textContent = "複製請求：延伸挑戰";
+    $("edRedraw").textContent = "複製請求：重畫圖"; $("edCheck").parentNode.lastChild.textContent = " 存檔後複製審稿請求（Claude Code 改善用字並重新解題）";
+    $("syncBtn").textContent = "同步到本機 Reader"; $("syncBtn").title = "從 data/ 建置本機 Reader（reader/ 資料夾），不推送。";
+  }
   render();
 })();
 
@@ -2222,17 +3247,18 @@ document.addEventListener("paste", (e) => {
 
 $("goBtn").onclick = async () => {
   const text = $("qInput").value.trim();
-  if (!text && !S.images.length) { $("inStatus").className = "status err"; $("inStatus").textContent = "Type a question or add an image first."; return; }
+  if (!text && !S.images.length && !LOCAL) { $("inStatus").className = "status err"; $("inStatus").textContent = "Type a question or add an image first."; return; }
   if (!midOk("in")) return;
   $("inStatus").className = "status"; $("inStatus").textContent = "";
-  const prompt = `You are preparing a maths question for a teacher to project in class.
-${S.images.length ? "The attached image(s) show the question. Transcribe it exactly as written." : "Here is the question, typed by the teacher:"}
-${text ? "\nTeacher's text:\n" + text + "\n" : ""}
-Retype the question cleanly, redraw any diagram, and solve it.
-${FORMAT}
-Also add the key "difficulty" with exactly one of "Basic", "Intermediate", "Advanced": Basic = one routine step or a direct use of a definition or formula; Intermediate = several steps or a standard multi-part problem; Advanced = needs planning, an unfamiliar context or combining several ideas.
-Also add the key "category" with exactly one of "Concept", "Procedure", "Problem solving": what the question mainly tests (understanding an idea, carrying out a standard method, or planning a solution to an unfamiliar or multi-step problem).
-Also add the key "topic" with exactly one of ${TOPICS.map((t) => '"' + t + '"').join(", ")}: the area of mathematics the question belongs to.`;
+  if (LOCAL) {
+    await localRequest("新增一題：整理題目、重畫圖、解題後存進題庫", null, [
+      text ? "把下方「老師輸入的題目」存成 question.txt，下方「位置標籤」存成 tags.json。" : "題目在我另外貼給你的圖片裡；把下方「位置標籤」存成 tags.json。",
+      "node tools/local-apply.mjs prompt new " + (text ? "--text question.txt" : "--images") + "，照印出的提示整理題目、重畫圖、解題，寫出 JSON（例如 new.json）。",
+      "node tools/local-apply.mjs new new.json --tags tags.json"
+    ], "位置標籤（tags.json）：\n" + JSON.stringify(readTags("in")) + (text ? "\n\n老師輸入的題目：\n" + text : ""));
+    return;
+  }
+  const prompt = newPrompt(text, S.images.length > 0);
   ctl = new AbortController(); busy(true, "Claude is reading the question, redrawing the diagram and solving it… (about 30–60 seconds)");
   try {
     const raw = await sample.json(prompt, { signal: ctl.signal, modelTier: "complex", images: S.images.length ? S.images : undefined });
@@ -2249,6 +3275,16 @@ Also add the key "topic" with exactly one of ${TOPICS.map((t) => '"' + t + '"').
     $("inStatus").className = e.code === "cancelled" ? "status" : "status err"; $("inStatus").textContent = codeMsg(e);
   } finally { busy(false); }
 };
+function newPrompt(text, hasImages) {
+  return `You are preparing a maths question for a teacher to project in class.
+${hasImages ? "The attached image(s) show the question. Transcribe it exactly as written." : "Here is the question, typed by the teacher:"}
+${text ? "\nTeacher's text:\n" + text + "\n" : ""}
+Retype the question cleanly, redraw any diagram, and solve it.
+${FORMAT}
+Also add the key "difficulty" with exactly one of "Basic", "Intermediate", "Advanced": Basic = one routine step or a direct use of a definition or formula; Intermediate = several steps or a standard multi-part problem; Advanced = needs planning, an unfamiliar context or combining several ideas.
+Also add the key "category" with exactly one of "Concept", "Procedure", "Problem solving": what the question mainly tests (understanding an idea, carrying out a standard method, or planning a solution to an unfamiliar or multi-step problem).
+Also add the key "topic" with exactly one of ${TOPICS.map((t) => '"' + t + '"').join(", ")}: the area of mathematics the question belongs to.`;
+}
 
 /* ---------------- teaching buttons ---------------- */
 
@@ -2360,17 +3396,15 @@ function paintEdFig(svg) {
 }
 $("edRedraw").onclick = async () => {
   const o = S.orig; if (!o || !o.id || !sample) { $("tagStatus").className = "status err"; $("tagStatus").textContent = "Claude isn't available here, so the diagram can't be redrawn."; return; }
-  const cur = edFigNew || edCtx.t.figure_svg;
-  const prompt = `Redraw this diagram from a maths question, keeping exactly the same content: the same shapes or data, the same numbers, labels and scale. Only improve how it is drawn.
-Question:
-${toLines($("edQ").value).join("\n")}
-
-Current diagram (SVG):
-${cur}
-
-Reply with ONLY one JSON object, no other text: {"figure_svg": "<svg ...>", "figure_grid": object or null}
-The svg is a standalone SVG: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" width="W" height="H"> with W about 480, a white background rect, black strokes (stroke-width 2), light grey fills only, labels in font-family "Times New Roman, serif" font-size 18. ${LABELS} No scripts, no images, no external references. ${GRID}
-Read every bar height, point and label from the current diagram and the question carefully, and keep them unchanged.`;
+  if (LOCAL) {
+    if (edFigNew || toLines($("edQ").value).join("\n") !== (edCtx.t.question || []).join("\n")) { $("tagStatus").className = "status err"; $("tagStatus").textContent = "題目有未存的修改：請先按 Save changes，再複製重畫圖的請求。"; return; }
+    const vf = " --view " + viewKey(edCtx.vi) + (edCtx.trMode ? " --tr" : "");
+    await localRequest("重畫題目的圖（內容不變，只改畫法；統計圖、座標圖放在方格紙上）", o, [
+      "node tools/local-apply.mjs prompt redraw " + o.id + vf + "，照提示畫出新圖（例如 fig.json），對照原圖確認數據、數字、標籤都沒變。",
+      "node tools/local-apply.mjs redraw " + o.id + " fig.json" + vf]);
+    return;
+  }
+  const prompt = redrawPrompt(toLines($("edQ").value), edFigNew || edCtx.t.figure_svg);
   ctl = new AbortController();
   const btn = $("edRedraw"), label = btn.textContent, t0 = Date.now(); btn.disabled = true; $("tagSave").disabled = true;
   const tick = () => { $("tagStatus").className = "status"; $("tagStatus").textContent = "⏳ Claude is redrawing the diagram… " + Math.round((Date.now() - t0) / 1000) + " s. Please wait; don't press the button again. This usually takes 20–60 seconds."; btn.textContent = "Redrawing… please wait"; };
@@ -2385,6 +3419,18 @@ Read every bar height, point and label from the current diagram and the question
   } catch (e) { clearInterval(tm); if (e.code !== "cancelled") { $("tagStatus").className = "status err"; $("tagStatus").textContent = "✗ " + codeMsg(e) + " Press Redraw to try again."; } else $("tagStatus").textContent = ""; }
   finally { clearInterval(tm); btn.disabled = false; btn.textContent = label; $("tagSave").disabled = false; busy(false); }
 };
+function redrawPrompt(question, cur) {
+  return `Redraw this diagram from a maths question, keeping exactly the same content: the same shapes or data, the same numbers, labels and scale. Only improve how it is drawn.
+Question:
+${question.join("\n")}
+
+Current diagram (SVG):
+${cur}
+
+Reply with ONLY one JSON object, no other text: {"figure_svg": "<svg ...>", "figure_grid": object or null}
+The svg is a standalone SVG: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" width="W" height="H"> with W about 480, a white background rect, black strokes (stroke-width 2), light grey fills only, labels in font-family "Times New Roman, serif" font-size 18. ${LABELS} No scripts, no images, no external references. ${GRID}
+Read every bar height, point and label from the current diagram and the question carefully, and keep them unchanged.`;
+}
 // Delete in the sidebar: press once to arm, press again within 4 s to delete for good
 let delArm = null;
 const disarmDel = () => { clearTimeout(delArm); delArm = null; $("delBtn").textContent = "Delete"; };
@@ -2429,27 +3475,20 @@ $("tagSave").onclick = async () => {
   const same = (a, b) => JSON.stringify((a || []).map((x) => String(x).trim())) === JSON.stringify((b || []).map((x) => String(x).trim()));
   // a diagram only redrawn in a new style (same content) does not call the answer into question
   const changed = !same(question, t.question) || (!edFigNew && rec.figure_svg !== (t.figure_svg || ""));
+  if (LOCAL && changed && $("edCheck").checked) {
+    const vf = " --view " + viewKey(edCtx.vi) + (edCtx.trMode ? " --tr" : "");
+    await persistEdit(id, rec, "已儲存。請把審稿請求貼到 Claude Code。");
+    if ($("tagModal").hidden) await localRequest("審稿：老師改了題目，請改善用字並重新解題（" + viewName().toLowerCase() + (edCtx.trMode ? "，翻譯" : "") + "）", o, [
+      "node tools/local-apply.mjs prompt review " + id + vf + "，照提示寫出 JSON（例如 review.json），自己從頭解題。",
+      "node tools/local-apply.mjs review " + id + " review.json" + vf + "，並把 notes（改了哪些用字、為什麼）告訴我。"]);
+    return;
+  }
   if (!changed || !$("edCheck").checked || !sample) { await persistEdit(id, rec, changed && !sample ? "Saved. The answer wasn't re-solved because Claude isn't available here." : "Question updated"); return; }
   await runEditReview(id, rec);
 };
 // before saving an edited question: Claude suggests better wording (Chinese in an English question is translated) and works out the answer again; the editor changes what is needed and confirms
 async function runEditReview(id, rec) {
-  const question = rec.question;
-  const prompt = `A teacher edited a maths question and is about to save it. Do three things for the EDITED question below.
-Edited question (one paragraph or part per line):
-${question.join("\n")}
-${rec.figure_svg ? "\nThe diagram stored with it (SVG):\n" + rec.figure_svg + "\n" : ""}
-1. WORDING. Improve the wording of the question only where it needs it: clear, correct, natural textbook style, with the same meaning, numbers, labels and sub-questions. If the question is written in English but contains any Chinese (words or punctuation), translate that into English. If the whole question is written in Chinese, keep it in Chinese. Never change the mathematics.
-2. ANSWER. Solve the question (with your improved wording) yourself from scratch and write the correct answer and a worked solution. Do not copy the old ones: the teacher changed the question, so they may be out of date. The old ones, for reference only:
-Old answer: ${rec.answer.join(" | ")}
-Old solution: ${rec.solution.join(" | ")}
-3. NOTES. A short list, in English, of what you changed in the wording and why (an empty list if nothing needed changing).
-Reply with ONLY one JSON object, no other text:
-{"question": [string, ...], "notes": [string, ...], "answer": [string, ...], "solution": [string, ...], "figure_svg": string, "figure_grid": object or null, "answer_figures": [{"part": string, "svg": string, "grid": object or null}, ...]}
-- "question": the improved question, one string per paragraph or part, each part starting with its label such as "(a)". Write every mathematical expression in LaTeX between single dollar signs; a literal money sign is \\\\$.
-- "answer_figures": the drawings that belong to the correct answer of the question (histogram, graph, number line, net … that the question asks for), drawn accurately from its data as ${SVG_RULES} "part" is the part's label as in "answer", or "". Use [] if the answer needs no drawing.
-- "answer" and "solution": the correct answer and worked solution. One string per part (answer) or per short step (solution), each part starting with its label such as "(a)". Write a part's label only on the first line of that part. Same LaTeX rules as "question".
-- "figure_svg": "" if the diagram does not need to change. If the numbers or labels in the question no longer agree with the diagram, the full corrected diagram as one standalone SVG (same drawing rules as the stored one: white background, black strokes, dashed hidden edges, labels beside the right points or sides, no scripts).`;
+  const prompt = reviewPrompt(rec);
   ctl = new AbortController(); busy(true, "Claude is improving the wording and solving the edited question again… (about 30–60 seconds)");
   try {
     const r = await sample.json(prompt, { signal: ctl.signal, modelTier: "default", cache: false });
@@ -2470,6 +3509,24 @@ Reply with ONLY one JSON object, no other text:
     if (e && e.code === "cancelled") return;
     $("tagStatus").className = "status err"; $("tagStatus").textContent = codeMsg(e) + " Nothing was saved. Press Save changes to try again, or untick the review box to save without it.";
   } finally { busy(false); }
+}
+function reviewPrompt(rec) {
+  const question = rec.question;
+  return `A teacher edited a maths question and is about to save it. Do three things for the EDITED question below.
+Edited question (one paragraph or part per line):
+${question.join("\n")}
+${rec.figure_svg ? "\nThe diagram stored with it (SVG):\n" + rec.figure_svg + "\n" : ""}
+1. WORDING. Improve the wording of the question only where it needs it: clear, correct, natural textbook style, with the same meaning, numbers, labels and sub-questions. If the question is written in English but contains any Chinese (words or punctuation), translate that into English. If the whole question is written in Chinese, keep it in Chinese. Never change the mathematics.
+2. ANSWER. Solve the question (with your improved wording) yourself from scratch and write the correct answer and a worked solution. Do not copy the old ones: the teacher changed the question, so they may be out of date. The old ones, for reference only:
+Old answer: ${rec.answer.join(" | ")}
+Old solution: ${rec.solution.join(" | ")}
+3. NOTES. A short list, in English, of what you changed in the wording and why (an empty list if nothing needed changing).
+Reply with ONLY one JSON object, no other text:
+{"question": [string, ...], "notes": [string, ...], "answer": [string, ...], "solution": [string, ...], "figure_svg": string, "figure_grid": object or null, "answer_figures": [{"part": string, "svg": string, "grid": object or null}, ...]}
+- "question": the improved question, one string per paragraph or part, each part starting with its label such as "(a)". Write every mathematical expression in LaTeX between single dollar signs; a literal money sign is \\\\$.
+- "answer_figures": the drawings that belong to the correct answer of the question (histogram, graph, number line, net … that the question asks for), drawn accurately from its data as ${SVG_RULES} "part" is the part's label as in "answer", or "". Use [] if the answer needs no drawing.
+- "answer" and "solution": the correct answer and worked solution. One string per part (answer) or per short step (solution), each part starting with its label such as "(a)". Write a part's label only on the first line of that part. Same LaTeX rules as "question".
+- "figure_svg": "" if the diagram does not need to change. If the numbers or labels in the question no longer agree with the diagram, the full corrected diagram as one standalone SVG (same drawing rules as the stored one: white background, black strokes, dashed hidden edges, labels beside the right points or sides, no scripts).`;
 }
 $("revUse").onclick = () => {
   const p = pendingEdit; if (!p) return;
@@ -2646,7 +3703,14 @@ $("bVar").onclick = async () => {
   if (old.length) {
     const a = await askReplace(old, "variant", "a");
     if (a === "cancel") return;
-    if (a === "yes" && !(await exportList(old, (i) => "Variant " + (i + 1), "variant"))) return;
+    if (a === "yes" && !(await exportList(old, varName, "variant"))) return;
+  }
+  if (LOCAL) {
+    if (!base.id) return;
+    await localRequest("產生變化數據（Variant）" + (old.length ? "，取代現有的變化數據" : ""), base, [
+      "node tools/local-apply.mjs prompt variant " + base.id + "，照印出的提示寫出一個變化數據（例如 variant.json），並驗算答案與詳解。",
+      "node tools/local-apply.mjs variant " + base.id + " variant.json"]);
+    return;
   }
   const prompt = variantPrompt(base, old);
   ctl = new AbortController(); busy(true, old.length ? "Claude is writing a new variant… the old one is replaced once it is ready." : "Claude is writing a variant…");
@@ -2699,6 +3763,16 @@ $("modGo").onclick = async () => {
   if (!sample || !base) return;
   if (!note) { toast("Describe how the question should change."); return; }
   $("modAsk").hidden = true;
+  if (LOCAL) {
+    const o = S.orig; if (!o || !o.id) return;
+    const vf = " --view " + viewKey();
+    await localRequest("產生延伸挑戰（Extension），從 " + viewName().toLowerCase() + " 改起" + (S.mods.length ? "，取代現有的延伸挑戰" : ""), o, [
+      "把下方「老師的要求」存成 note.txt。",
+      "node tools/local-apply.mjs prompt modify " + o.id + vf + " --note note.txt，照提示寫出 JSON（例如 mod.json）；題目要學生畫的圖放進 answer_figures。",
+      "node tools/local-apply.mjs modify " + o.id + " mod.json" + vf + " --note note.txt"], "老師的要求：\n" + note);
+    $("modText").value = "";
+    return;
+  }
   ctl = new AbortController(); busy(true, "Claude is writing the extension… drawings can take a minute or two.");
   try {
     const d = valid(await sample.json(modifyPrompt(base, note), { signal: ctl.signal, modelTier: "complex", cache: false }));
@@ -2729,6 +3803,14 @@ $("bLang").onclick = async () => {
   if (r.tr) { S.tr = !S.tr; render(); return; }   // already translated: switch between the two
   if (!sample) return;
   const to = isZh(r) ? "en" : "zh";
+  if (LOCAL) {
+    const o = S.orig; if (!o || !o.id) return;
+    const vf = " --view " + viewKey() + " --to " + to;
+    await localRequest("翻譯成" + (to === "zh" ? "中文（台灣用語）" : "英文") + "（" + viewName().toLowerCase() + "）", o, [
+      "node tools/local-apply.mjs prompt translate " + o.id + vf + "，照提示翻譯（例如 tr.json）。",
+      "node tools/local-apply.mjs translate " + o.id + " tr.json" + vf]);
+    return;
+  }
   ctl = new AbortController(); busy(true, to === "zh" ? "Claude is translating into Chinese…" : "Claude is translating into English…");
   try {
     const t = await sample.json(translatePrompt(r, to), { signal: ctl.signal, modelTier: "default", cache: false });
@@ -2843,7 +3925,7 @@ function stamp() { const d = new Date(), p = (n) => String(n).padStart(2, "0"); 
 async function exportDoc() {
   const q = cur();
   if (!q) return;
-  const name = S.vi < 0 ? "Original" : S.vi >= MOD0 ? extName(S.vi - MOD0) : `Variant ${S.vi + 1}`;
+  const name = S.vi < 0 ? "Original" : S.vi >= MOD0 ? extName(S.vi - MOD0) : varName(S.vi);
   busy(true, "Creating the Word file…"); $("stopBtn").hidden = true;
   try {
     const blob = await buildDocx(q, name);
@@ -2857,7 +3939,7 @@ async function exportDoc() {
     toast(e && e.code === "unavailable" ? "Files can't be downloaded in this view." : "Couldn't create the Word file. Try again.");
   } finally { busy(false); $("stopBtn").hidden = false; }
 }
-const WF_STUDIO = "https://claude.ai/artifact/78QUv37FAqGkoeXg8GjMUY";
+const WF_STUDIO = LOCAL ? "http://127.0.0.1:8788/" : "https://claude.ai/artifact/78QUv37FAqGkoeXg8GjMUY";
 function wfText(o) {
   return JSON.stringify({ app: "way-finder-ip", id: o.id, book: o.book || "", volume: o.volume || "", chapter: o.chapter || "", section: o.section || "", number: o.number || "", type: o.type || "", topic: o.topic || "",
     question: o.question || [], answer: o.answer || [], solution: o.solution || [], keyKnowledge: o.keyKnowledge || [], keySteps: o.keySteps || [], figure_svg: o.figure_svg || "" });
@@ -2897,6 +3979,7 @@ function refreshAdmin() {
   const left = B.all.filter(needsPrep).length, unk = B.all.filter((d) => inBatchScope(d) && !isFull(d)).length;
   $("batchBtn").textContent = left || unk ? `Prepare 1 variant and figures for each question in Book 1, Ch 1-3 (${unk ? "press to check what is left" : left + " left"})` : "Book 1, Ch 1-3 are ready (1 variant each, figures drawn)";
   $("batchBtn").disabled = (!left && !unk) || !sample || batchRun;
+  if (LOCAL) { $("batchBtn").textContent = "複製請求：批次準備變化數據與答案的圖（Book 1, Ch 1-3）"; $("batchBtn").disabled = false; }
 }
 var batchRun = false;
 const BATCH_VARIANTS = 1;   // the batch makes this many variants per question
@@ -2904,6 +3987,12 @@ const inBatchScope = (d) => d.book !== "HLE" && d.book !== "FREE" && String(d.vo
 function needsPrep(d) { return !!d && !!d.id && isFull(d) && inBatchScope(d) && ((d.variants || []).length < BATCH_VARIANTS || needsFigs(d) || (d.variants || []).some(needsFigs)); }
 $("batchBtn").onclick = async () => {
   if (batchRun || !sample || !canWrite) return;
+  if (LOCAL) {
+    await localRequest("批次：Book 1, Ch 1-3 每題準備 1 個變化數據與答案需要的圖", null, [
+      "node tools/local-apply.mjs todo --vol 1 --chap 1,2,3，列出還缺變化數據或答案圖的題目。",
+      "每一題照「變化數據」（prompt variant → variant）與「答案的圖」（prompt figs → figs，原題與變化數據都要看）的流程做，每題都驗算；題目多時可以一次一章分批做，逐題檢查後才寫入。"]);
+    return;
+  }
   try { busy(true, "Reading the questions…"); await ensureBodies(B.all.filter(inBatchScope)); } catch (e) { toast("Couldn't read the questions. Try again."); return; } finally { busy(false); }
   const queue = B.all.filter(needsPrep);
   if (!queue.length) return;
@@ -2972,6 +4061,7 @@ $("qrClose").onclick = () => { $("qrModal").hidden = true; };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("qrModal").hidden = true; });
 $("syncBtn").onclick = async () => {
   if (!db) return;
+  if (LOCAL) { await localSync(); return; }
   try {
     const dl = await window.claude?.use?.("downloads");
     if (!dl) { toast("Files can't be downloaded in this view. Open this page on claude.ai."); return; }
